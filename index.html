@@ -1,7 +1,7 @@
 <!--
 	=======================================================
 	Projektname   : Geo-Check light
-	Version       : v3.5.1
+	Version       : v3.6.0
 	Erstellungsdatum : 26.09.2026
 	Autor	      : Alejandro Fanegas
 	Lizenz        : MIT-Lizenz
@@ -74,6 +74,24 @@
             -webkit-overflow-scrolling: touch;
             overscroll-behavior: contain;
             touch-action: pan-y;
+        }
+
+        /* Elemente des jeweils anderen Verfahrens (Sonden/Kollektor) */
+        .verfahren-aus { display: none !important; }
+
+        #verfahrenWahl button {
+            padding: 0.4rem 0.5rem;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: #52525b;
+            border-radius: 4px;
+            transition: background-color .15s, color .15s;
+        }
+        #verfahrenWahl button:hover { color: #18181b; }
+        #verfahrenWahl button[aria-pressed="true"] {
+            background: #fff;
+            color: #18181b;
+            box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
         }
 
         /* Map Container Reset */
@@ -483,7 +501,7 @@
             </div>
             <div
                 class="shrink-0 text-xs text-zinc-500 font-medium tracking-wide uppercase bg-zinc-50 px-2 py-1 rounded border border-zinc-100">
-                v3.5.1
+                v3.6.0
                 <button type="button" onclick="showChangelog()"
                     class="ml-2 underline hover:text-zinc-700 transition-colors uppercase">Changelog</button>
             </div>
@@ -517,6 +535,17 @@
                 </div>
             </div>
 
+            <!-- Verfahren: Erdwärmesonden oder Grabenkollektor -->
+            <div id="verfahren-container" class="space-y-3">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Verfahren</h2>
+                <div id="verfahrenWahl" role="group" aria-label="Verfahren" class="grid grid-cols-2 gap-1 p-1 bg-zinc-100 rounded-md">
+                    <button type="button" data-verfahren="sonden" aria-pressed="true"
+                        title="Erdwärmesonden: Bohrungen bis zur maximal möglichen Tiefe">Erdwärmesonden</button>
+                    <button type="button" data-verfahren="kollektor" aria-pressed="false"
+                        title="Grabenkollektor: senkrecht stehende Module in 1,5 m Tiefe, Kennwerte nach GeoCollect">Grabenkollektor</button>
+                </div>
+            </div>
+
             <!-- Parameters -->
             <div id="parameter-container" class="space-y-4">
                 <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-500 pb-1 border-b border-zinc-100">
@@ -524,13 +553,13 @@
 
                 <!-- Grid of inputs -->
                 <div class="space-y-3">
-                    <div class="flex items-center justify-between group">
+                    <div class="flex items-center justify-between group" data-nur="sonden">
                         <label for="sondenAbstand" class="text-sm text-zinc-600 font-medium">Sondenabstand <span
                                 class="text-zinc-500 font-normal">[m]</span></label>
                         <input type="text" inputmode="decimal" autocomplete="off" id="sondenAbstand" value="6"
                             class="w-20 text-right text-sm px-2 py-1.5 bg-zinc-50 border border-zinc-200 rounded focus:bg-white focus:border-zinc-400 focus:outline-none transition-all font-mono text-zinc-800">
                     </div>
-                    <p id="meldung-sondenAbstand" role="status" class="hidden text-xs leading-relaxed text-red-700 -mt-1"></p>
+                    <p id="meldung-sondenAbstand" role="status" data-nur="sonden" class="hidden text-xs leading-relaxed text-red-700 -mt-1"></p>
 
                     <div class="flex items-center justify-between group">
                         <label for="gebäudeAbstand" class="text-sm text-zinc-600 font-medium">Gebäudeabstand <span
@@ -559,8 +588,36 @@
                     </div>
 
                     <div class="my-2 border-t border-zinc-100"></div>
+                    <div class="flex items-center justify-between group verfahren-aus" data-nur="kollektor">
+                        <label for="klimazone" class="text-sm text-zinc-600 font-medium pr-4"
+                            title="Klimazone nach der Leistungstabelle des Herstellers (GeoCollect, Planungs- und Installationshandbuch, Anlage 7.1). Berlin liegt in Zone 4 (Potsdam, Nordostdeutsches Tiefland).">Klimazone</label>
+                        <select id="klimazone" class="w-56 text-right text-sm px-2 py-1.5 bg-zinc-50 border border-zinc-200 rounded focus:bg-white focus:border-zinc-400 focus:outline-none transition-all text-zinc-800"></select>
+                    </div>
+                    <div class="flex items-center justify-between group verfahren-aus" data-nur="kollektor">
+                        <label for="bodenart" class="text-sm text-zinc-600 font-medium pr-4"
+                            title="Bodenart am Standort. In Berlin überwiegen Sande (Urstromtal, Talsande); Lehm findet sich vor allem auf Barnim und Teltow. Eingesandete Anlagen legt das Handbuch nach Sand aus.">Bodenart</label>
+                        <select id="bodenart" class="w-56 text-right text-sm px-2 py-1.5 bg-zinc-50 border border-zinc-200 rounded focus:bg-white focus:border-zinc-400 focus:outline-none transition-all text-zinc-800"></select>
+                    </div>
+                    <div class="flex items-center justify-between group verfahren-aus" data-nur="kollektor">
+                        <label for="verlegeschema" class="text-sm text-zinc-600 font-medium pr-4"
+                            title="Wie die 10 Module eines Strangs liegen: zwei benachbarte Reihen à 5 m, an einem Ende verbunden (Standard, Handbuch Kap. 4.2), oder eine gerade Reihe à 10 m (Kap. 4.4).">Verlegeschema</label>
+                        <select id="verlegeschema" class="w-56 text-right text-sm px-2 py-1.5 bg-zinc-50 border border-zinc-200 rounded focus:bg-white focus:border-zinc-400 focus:outline-none transition-all text-zinc-800">
+                            <option value="5" selected>5 m, U-förmig (2 Reihen)</option>
+                            <option value="10">10 m, gerade (1 Reihe)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-between group verfahren-aus" data-nur="kollektor"
+                        title="Mindestabstand der Modulreihen laut Handbuch (Kap. 2.1); die Leistungstabelle gilt für diesen Abstand.">
+                        <span class="text-sm text-zinc-600 font-medium">Reihenabstand <span class="text-zinc-500 font-normal">[m]</span></span>
+                        <span class="w-20 text-right text-sm px-2 py-1.5 text-zinc-500 font-mono">0,7</span>
+                    </div>
+                    <div class="flex items-center justify-between group verfahren-aus" data-nur="kollektor"
+                        title="Jahresarbeitszahl der Auslegung laut Handbuch (Kap. 4.1.1): 80 % der Heizleistung kommen aus dem Erdreich, 20 % aus dem Strom der Wärmepumpe.">
+                        <span class="text-sm text-zinc-600 font-medium">JAZ Wärmepumpe</span>
+                        <span class="w-20 text-right text-sm px-2 py-1.5 text-zinc-500 font-mono">5</span>
+                    </div>
 
-                    <div class="flex items-center justify-between group">
+                    <div class="flex items-center justify-between group" data-nur="sonden">
                         <label for="sondenTiefe" class="text-sm text-zinc-600 font-medium">Sondentiefe <span
                                 class="text-zinc-500 font-normal">[m]</span></label>
                         <div class="flex items-center gap-1.5">
@@ -572,7 +629,7 @@
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between group">
+                    <div class="flex items-center justify-between group" data-nur="sonden">
                         <label for="lambdaBoden" class="text-sm text-zinc-600 font-medium truncate pr-4"
                             title="Wärmeleitfähigkeit des Untergrunds, z. B. aus dem Energieatlas Berlin (wird nach dem Zeichnen unter „Wärmeleitfähigkeit“ angezeigt). Gültigkeitsbereich: 1 bis 4 W/(m·K). Daraus wird die spezifische Entzugsleistung für das ermittelte Sondenfeld berechnet. Weitere Informationen finden Sie über den Hilfe-Button (?).">Wärmeleitfähigkeit <span class="text-zinc-500 font-normal">[W/(m·K)]</span></label>
                         <input type="text" inputmode="decimal" autocomplete="off" id="lambdaBoden" value="2,5"
@@ -591,7 +648,7 @@
                         </select>
                     </div>
 
-                    <div class="flex items-center justify-between group">
+                    <div class="flex items-center justify-between group" data-nur="sonden">
                         <label for="auslegungszeitraum" class="text-sm text-zinc-600 font-medium truncate pr-4"
                             title="Betriebsdauer, für die das Sondenfeld ausgelegt wird. Je länger die Anlage läuft, desto stärker kühlt das Erdreich um die Sonden aus, vor allem bei großen Feldern. 25 Jahre (Standard) und 50 Jahre: Zustand nach dieser Betriebsdauer. Langfristig: Endzustand, in dem das Erdreich nicht weiter auskühlt; je nach Tiefe und Untergrund erst nach Jahrzehnten bis Jahrhunderten erreicht. Das ist die vorsichtigste Annahme und ergibt die niedrigste spezifische Entzugsleistung (Auslegung nach GEO-HANDlight).">Auslegungszeitraum</label>
                         <select id="auslegungszeitraum"
@@ -603,16 +660,16 @@
                         </select>
                     </div>
 
-                    <div class="flex items-center justify-between group">
+                    <div class="flex items-center justify-between group" data-nur="sonden">
                         <label for="regenerationsgrad" class="text-sm text-zinc-600 font-medium truncate pr-4"
                             title="Anteil des jährlichen Wärmeentzugs, der dem Erdreich im Sommer wieder zugeführt wird, z. B. aus der Gebäudekühlung oder über Solarthermie. Die Regeneration verringert die langfristige Auskühlung des Erdreichs und erhöht damit die mögliche Entzugsleistung, vor allem bei großen Feldern. 0 % (Standard): keine Regeneration. Gültigkeitsbereich: 0 bis 100 %. Geprüft wird auch, ob das Sondenfeld die eingetragene Wärme aufnehmen kann (Erwärmung der Sole höchstens 15 K im Monatsmittel und 20 K bei Spitzenlast, angenommen 500 Volllaststunden Kühlung und 40 % des Jahreseintrags im stärksten Monat); sonst erscheint ein Hinweis unter den Ergebnissen.">Regenerationsgrad <span class="text-zinc-500 font-normal">[%]</span></label>
                         <input type="text" inputmode="decimal" autocomplete="off" id="regenerationsgrad" value="0"
                             title="Anteil des jährlichen Wärmeentzugs, der dem Erdreich im Sommer wieder zugeführt wird, z. B. aus der Gebäudekühlung oder über Solarthermie. Die Regeneration verringert die langfristige Auskühlung des Erdreichs und erhöht damit die mögliche Entzugsleistung, vor allem bei großen Feldern. 0 % (Standard): keine Regeneration. Gültigkeitsbereich: 0 bis 100 %. Geprüft wird auch, ob das Sondenfeld die eingetragene Wärme aufnehmen kann (Erwärmung der Sole höchstens 15 K im Monatsmittel und 20 K bei Spitzenlast, angenommen 500 Volllaststunden Kühlung und 40 % des Jahreseintrags im stärksten Monat); sonst erscheint ein Hinweis unter den Ergebnissen."
                             class="w-20 text-right text-sm px-2 py-1.5 bg-zinc-50 border border-zinc-200 rounded focus:bg-white focus:border-zinc-400 focus:outline-none transition-all font-mono text-zinc-800">
                     </div>
-                    <p id="meldung-regenerationsgrad" role="status" class="hidden text-xs leading-relaxed text-red-700 -mt-1"></p>
+                    <p id="meldung-regenerationsgrad" role="status" data-nur="sonden" class="hidden text-xs leading-relaxed text-red-700 -mt-1"></p>
 
-                    <div class="flex items-center justify-between group">
+                    <div class="flex items-center justify-between group" data-nur="sonden">
                         <label for="copWärmepumpe" class="text-sm text-zinc-600 font-medium">COP Wärmepumpe</label>
                         <input type="text" inputmode="decimal" autocomplete="off" id="copWärmepumpe" value="4"
                             title="Leistungszahl der Wärmepumpe (nur Werte größer 1). Bei COP 1 oder kleiner gibt es keine Heizleistung und keine Heizwärme aus Entzug und Strom; die Anzeige bleibt leer."
@@ -637,63 +694,129 @@
                         <span>Nutzbare Fläche</span>
                         <span class="font-mono text-zinc-900">– m²</span>
                     </div>
-                    <div id="sondenAnzahl"
+                    <div id="sondenAnzahl" data-nur="sonden"
                         class="flex justify-between items-center py-1 border-b border-zinc-100 last:border-0">
                         <span>Sondenanzahl</span>
                         <span class="font-mono text-zinc-900">–</span>
                     </div>
-                    <div id="spezEntzugsleistung"
+                    <div id="spezEntzugsleistung" data-nur="sonden"
                         class="flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
                         title="Maximale spezifische Entzugsleistung des ermittelten Sondenfelds, bei der die Soleeintrittstemperatur über den gewählten Auslegungszeitraum ≥ 0 °C im Monatsmittel und ≥ −5 °C bei Spitzenlast bleibt (VDI 4640, Verfahren wie im Geo-Check-Companion). Eingaben: Wärmeleitfähigkeit, Volllaststunden, Auslegungszeitraum, Regenerationsgrad, Sondenanzahl, Sondenabstand, Sondentiefe. Gültigkeitsbereich: Wärmeleitfähigkeit 1–4 W/(m·K), Sondenabstand 6–12 m, Sondentiefe 40–400 m, bis 504 Sonden; außerhalb wird mit dem nächstgelegenen gültigen Wert gerechnet und ein Hinweis angezeigt. Annahmen: kompaktes, versetzt angeordnetes Sondenfeld; Regeneration nach eingegebenem Regenerationsgrad (Kühlbetrieb: 500 Volllaststunden, 40 % des Jahreseintrags im stärksten Monat, Spitzenlast 24 h); im Monat mit dem größten Wärmebedarf (meist Januar) werden 16 % des jährlichen Wärmeentzugs entnommen; Spitzenlast hält 24 h an; mittlere Oberflächentemperatur 11 °C; geothermischer Wärmestrom aus der Tiefe 0,065 W/m²; volumetrische Wärmekapazität des Untergrunds (Erdreich) 2,18 MJ/(m³·K); Bohrlochwiderstand 0,1 m·K/W; Bohrlochradius 75 mm; Überdeckung 2 m; Temperaturunterschied der Sole zwischen Ein- und Austritt der Sonde (Spreizung) 4 K; kein Grundwasserfluss.">
                         <span>Spez. Entzugsleistung</span>
                         <span class="font-mono text-zinc-900">– W/m</span>
                     </div>
-                    <div id="gesamteEntzugsleistung"
+                    <div id="gesamteEntzugsleistung" data-nur="sonden"
                         class="flex justify-between items-center py-1 border-b border-zinc-100 last:border-0">
                         <span>Entzugsleistung</span>
                         <span class="font-mono text-zinc-900">– kW</span>
                     </div>
-                    <div id="heizleistung"
+                    <div id="heizleistung" data-nur="sonden"
                         class="flex justify-between items-center py-1 border-b border-zinc-100 last:border-0">
                         <span>Heizleistung</span>
                         <span class="font-mono text-zinc-900">– kW</span>
                     </div>
-                    <div id="jaehrlicherWaermeentzug"
+                    <div id="jaehrlicherWaermeentzug" data-nur="sonden"
                         class="flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
                         title="Wärme, die dem Erdreich pro Jahr höchstens entzogen werden kann: Entzugsleistung × Volllaststunden (gewählter Wert). Das ist die Wärme, die das Sondenfeld an die Wärmepumpe liefert. Es ist der Höchstwert unter den Temperaturgrenzen, nicht der Bedarf des Gebäudes.">
                         <span>Jährlicher Wärmeentzug</span>
                         <span class="font-mono text-zinc-900">– MWh/a</span>
                     </div>
-                    <div id="jaehrlicheHeizwaerme"
+                    <div id="jaehrlicheHeizwaerme" data-nur="sonden"
                         class="flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
                         title="Wärme, die die Wärmepumpe pro Jahr höchstens an das Gebäude abgibt: Heizleistung × Volllaststunden (gewählter Wert). Sie besteht aus der Entzugswärme plus dem Strom der Wärmepumpe (bei dem eingegebenen COP). Es ist der Höchstwert, nicht der Bedarf des Gebäudes.">
                         <span>Jährliche Heizwärme</span>
                         <span class="font-mono text-zinc-900">– MWh/a</span>
                     </div>
-                    <div id="jaehrlicherWaermeeintrag"
+                    <div id="jaehrlicherWaermeeintrag" data-nur="sonden"
                         class="flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
                         title="Wärme, die dem Erdreich pro Jahr für die Regeneration wieder zugeführt wird: Regenerationsgrad × jährlicher Wärmeentzug. Ohne Regeneration 0.">
                         <span>Jährlicher Wärmeeintrag</span>
                         <span class="font-mono text-zinc-900">– MWh/a</span>
+                    </div>
+                    <div id="kollektorStraenge" data-nur="kollektor"
+                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
+                        title="Anzahl der Stränge à 10 Module, die geometrisch in die nutzbare Fläche passen (Reihen im Abstand von 0,7 m, Verlegeschema wie gewählt).">
+                        <span>Stränge</span>
+                        <span class="font-mono text-zinc-900">–</span>
+                    </div>
+                    <div id="kollektorKontrolle" data-nur="kollektor"
+                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
+                        title="Kontrollwert: nutzbare Fläche geteilt durch die Fläche je Strang (7 m², Handbuch Kap. 2.1). Liegt die geometrische Anordnung deutlich darunter, ist die Fläche schmal oder verwinkelt.">
+                        <span>Kontrolle: Fläche ÷ 7 m²</span>
+                        <span class="font-mono text-zinc-900">– Stränge</span>
+                    </div>
+                    <div id="kollektorSpez" data-nur="kollektor"
+                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
+                        title="Entzugsleistung je m² aktivierter Fläche laut Leistungstabelle (Handbuch, Anlage 7.1) für Klimazone und Bodenart.">
+                        <span>Spez. Entzugsleistung</span>
+                        <span class="font-mono text-zinc-900">– W/m²</span>
+                    </div>
+                    <div id="kollektorEntzug" data-nur="kollektor"
+                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
+                        title="Stränge × 7 m² × spez. Entzugsleistung, höchstens so viel, wie die Jahresarbeit laut Tabelle bei den gewählten Volllaststunden hergibt.">
+                        <span>Entzugsleistung</span>
+                        <span class="font-mono text-zinc-900">– kW</span>
+                    </div>
+                    <div id="kollektorHeiz" data-nur="kollektor"
+                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
+                        title="Entzugsleistung × 5/4 (JAZ 5: 80 % aus dem Erdreich, 20 % Strom).">
+                        <span>Heizleistung</span>
+                        <span class="font-mono text-zinc-900">– kW</span>
+                    </div>
+                    <div id="kollektorJahresentzug" data-nur="kollektor"
+                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
+                        title="Entzugsleistung × Volllaststunden; höchstens die Jahresarbeit laut Tabelle.">
+                        <span>Jährlicher Wärmeentzug</span>
+                        <span class="font-mono text-zinc-900">– MWh/a</span>
+                    </div>
+                    <div id="kollektorHeizwaerme" data-nur="kollektor"
+                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
+                        title="Jährlicher Wärmeentzug × 5/4 (JAZ 5).">
+                        <span>Jährliche Heizwärme</span>
+                        <span class="font-mono text-zinc-900">– MWh/a</span>
+                    </div>
+                    <div id="kollektorVolumenstrom" data-nur="kollektor"
+                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
+                        title="Quellseitiger Volumenstrom: 300 l/h je Strang bei 3 K Spreizung (Handbuch Kap. 4.1.2).">
+                        <span>Volumenstrom Sole</span>
+                        <span class="font-mono text-zinc-900">– m³/h</span>
                     </div>
                 </div>
                 <div id="eingabeHinweis" role="status"
                     class="hidden text-xs leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 space-y-1"></div>
 
                 <div class="space-y-2 pt-2 mt-2 border-t border-zinc-200">
-                    <p id="geothermischesPotenzial" class="text-xs leading-relaxed text-zinc-500"
+                    <p id="geothermischesPotenzial" data-nur="sonden" class="text-xs leading-relaxed text-zinc-500"
                         title="Die spezifische Entzugsleistung laut Energieatlas Berlin gilt für 2 Sonden à 100 m bei den gewählten Volllaststunden (1.800 h/a: reiner Heizbetrieb, 2.400 h/a: Heizung mit Warmwasser) und dient nur zum Vergleich mit einer kleinen Anlage. Die maximale Sondentiefe können Sie für eine neue Berechnungsiteration verwenden.">
                         <span class="font-semibold text-zinc-700 block mb-0.5">Potenzial</span>
                         -
                     </p>
-                    <p id="wärmeleitfähigkeit" class="text-xs leading-relaxed text-zinc-500"
+                    <p id="wärmeleitfähigkeit" data-nur="sonden" class="text-xs leading-relaxed text-zinc-500"
                         title="Sie können die angezeigte Wärmeleitfähigkeit als Eingabeparameter übernehmen (hier und im Geo‑Check‑Companion).">
                         <span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span>
                         -
                     </p>
-                    <p id="tiefenrestriktion" class="text-xs leading-relaxed text-zinc-500">
+                    <p id="tiefenrestriktion" data-nur="sonden" class="text-xs leading-relaxed text-zinc-500">
                         <span class="font-semibold text-zinc-700 block mb-0.5">Zulässige Bohrtiefe [m]</span>
                         -
+                    </p>
+                    <p id="kollektorWsg" data-nur="kollektor" class="verfahren-aus text-xs leading-relaxed text-zinc-500"
+                        title="Wasserschutzgebiete laut Geoportal Berlin. Sie schließen Grabenkollektoren nicht aus; es entscheidet die Untere Wasserbehörde.">
+                        <span class="font-semibold text-zinc-700 block mb-0.5">Wasserschutzgebiet</span>
+                        -
+                    </p>
+                    <p id="kollektorFlurabstand" data-nur="kollektor" class="verfahren-aus text-xs leading-relaxed text-zinc-500"
+                        title="Flurabstand des Grundwassers 2020 (Umweltatlas Berlin): mittlerer Stand, ungünstigste Klasse an bis zu neun Punkten der Fläche. Das Handbuch bezieht sich auf den höchsten Grundwasserstand.">
+                        <span class="font-semibold text-zinc-700 block mb-0.5">Grundwasserflurabstand [m]</span>
+                        -
+                    </p>
+                    <div id="kollektorStandortHinweis" role="status" data-nur="kollektor"
+                        class="verfahren-aus hidden text-xs leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 space-y-1"></div>
+                    <p id="kollektorHandbuch" data-nur="kollektor" class="verfahren-aus text-xs leading-relaxed text-zinc-500">
+                        <span class="font-semibold text-zinc-700 block mb-0.5">Laut Handbuch</span>
+                        Keine Überbauung (Ausnahme: versickerungsfähiges Pflaster). Verteilerschacht höchstens 20 m vom Haus.
+                        Anbindeleitungen Verteiler–Stränge höchstens 50 m (bis 250 m mit 32-mm-Rohr).
+                        <span class="block mt-1">Kennwerte: GeoCollect, Planungs- und Installationshandbuch (Leistungstabelle, Anlage 7.1).</span>
                     </p>
                 </div>
             </div>
@@ -732,7 +855,7 @@
                         <span class="text-xs font-medium">Export</span>
                     </button>
 
-                    <button id="companionButton" onclick="window.open('https://geocheck.dieffie.de/', '_blank')"
+                    <button id="companionButton" data-nur="sonden" onclick="window.open('https://geocheck.dieffie.de/', '_blank')"
                         class="col-span-1 h-16 flex flex-col items-center justify-center bg-white border border-zinc-200 hover:border-zinc-400 hover:shadow-sm text-zinc-600 rounded-lg transition-all group"
                         title="Geo‑Check‑Companion starten">
                         <iconify-icon icon="solar:smart-home-angle-linear" width="24"
@@ -789,7 +912,7 @@
                 <span class="beschriftung">Zeichnen:</span>
                 <button type="button" data-modus="sondenfeld" aria-pressed="false"
                     title="Sondenfeld zeichnen: Fläche, in der die Sonden angeordnet werden">
-                    <span class="dot" style="background:#3b82f6"></span><span>Sondenfeld</span></button>
+                    <span class="dot" style="background:#3b82f6"></span><span id="feldKnopfText">Sondenfeld</span></button>
                 <button type="button" data-modus="restriction" aria-pressed="false"
                     title="Restriktionsfläche zeichnen: Fläche, auf der keine Sonden stehen dürfen">
                     <span class="dot" style="background:#f97316"></span><span>Restriktion<span class="lang">sfläche</span></span></button>
@@ -804,9 +927,9 @@
         <div id="startHilfe">
             <button type="button" class="start-knopf" id="startKnopf">
                 <iconify-icon icon="solar:pen-new-square-linear" width="22"></iconify-icon>
-                Sondenfeld zeichnen
+                <span id="startKnopfText">Sondenfeld zeichnen</span>
             </button>
-            <p class="start-text">Zeichnen Sie die Fläche für die Sonden auf die Karte, danach „Berechnen“ klicken.</p>
+            <p class="start-text" id="startText">Zeichnen Sie die Fläche für die Sonden auf die Karte, danach „Berechnen“ klicken.</p>
         </div>
 
         <!-- Absolute positioned legends (controlled by JS display property, but styled here) -->
@@ -843,6 +966,15 @@
     <!-- CHANGELOG_BEGIN (Kopie von backend/data/docs/changelog_light.md, vom Test geprüft) -->
     <script type="text/markdown" id="changelog-md">
 # Changelog Geo-Check light
+
+## Version 3.6.0 (12.12.2026)
+
+- Neues Verfahren „Grabenkollektor“ (GeoCollect) neben den Erdwärmesonden, umschaltbar über „Verfahren“. Die gezeichneten Flächen bleiben erhalten.
+- Die Stränge (10 Module, 7 m²) werden geometrisch in der nutzbaren Fläche angeordnet, Reihenabstand 0,7 m, Verlegeschema 5 m U-förmig oder 10 m gerade. Zur Kontrolle wird die Fläche ÷ 7 m² angezeigt.
+- Entzugsleistung nach der Leistungstabelle des Herstellers (Klimazone, Standard Potsdam; Bodenart, Standard Sand), JAZ 5 fest.
+- Gebäudeabstand im Kollektormodus 1 m (Handbuch), Baumabstand wie bei den Sonden.
+- In Berlin: Hinweis auf Wasserschutzgebiete und Grundwasserflurabstand (Umweltatlas 2020) mit den Hinweisen aus dem Handbuch. Wasserschutzgebiete schließen die Fläche nicht aus.
+- PDF, PNG und GeoJSON exportieren auch das Kollektorfeld; der Import stellt es wieder her.
 
 ## Version 3.5.1 (21.11.2026)
 
@@ -924,6 +1056,10 @@
     <div class="space-y-1">
         <h3 class="font-bold text-zinc-900 flex items-center gap-2">📉 Hinweis zur Berechnung</h3>
         <p class="text-sm text-zinc-600 leading-relaxed">Die Berechnung dient als grobe Abschätzung des geothermischen Potenzials. Aus der eingegebenen Wärmeleitfähigkeit des Untergrunds (z. B. aus dem Energieatlas Berlin) wird die maximale spezifische Entzugsleistung des ermittelten Sondenfelds berechnet – mit dem gleichen Verfahren wie im Geo-Check-Companion (vereinfachte Lastzerlegung nach GEO-HANDlight, Temperaturgrenzen nach VDI 4640). Die gegenseitige thermische Beeinflussung der Sonden wird über den g-Funktionswert des Felds berücksichtigt, der von Sondenanzahl, Sondenabstand und Sondentiefe abhängt. Er ist für kompakte, versetzt angeordnete Sondenfelder vorberechnet (bis 504 Sonden, 6–12 m Abstand, 40–400 m Tiefe) und gilt für Wärmeleitfähigkeiten von 1 bis 4 W/(m·K). Liegt eine Eingabe außerhalb, wird mit dem nächstgelegenen gültigen Wert gerechnet (bei mehr als 504 Sonden extrapoliert) und unter den Ergebnissen ein Hinweis angezeigt. Lang gestreckte oder aufgelockerte Felder beeinflussen sich weniger, das Ergebnis liegt dann auf der sicheren Seite. Jährlicher Wärmeentzug und jährliche Heizwärme sind die Entzugs- bzw. Heizleistung mal Volllaststunden: Höchstwerte, die das Sondenfeld unter den Temperaturgrenzen liefern kann, nicht der Bedarf des Gebäudes; die Heizwärme enthält zusätzlich den Strom der Wärmepumpe (über den COP). Der Regenerationsgrad gibt an, welcher Anteil des jährlichen Wärmeentzugs dem Erdreich im Sommer wieder zugeführt wird (z. B. aus der Gebäudekühlung); das verringert die langfristige Auskühlung und erhöht die Entzugsleistung, vor allem bei großen Feldern. Ob das Sondenfeld diese Wärme aufnehmen kann, wird mit festen Annahmen geprüft (500 Volllaststunden Kühlung, 40 % des Jahreseintrags im stärksten Monat; Erwärmung der Sole höchstens 15 K im Monatsmittel und 20 K bei Spitzenlast nach VDI 4640); ist das nicht der Fall, erscheint ein Hinweis. Der Auslegungszeitraum legt fest, für welche Betriebsdauer die gegenseitige Abkühlung der Sonden angesetzt wird: „25 Jahre“ (Standard) und „50 Jahre“ rechnen mit dem Zustand nach dieser Betriebsdauer; „Langfristig“ rechnet mit dem Endzustand, in dem das Erdreich nicht weiter auskühlt (wie GEO-HANDlight). Er wird je nach Tiefe und Untergrund erst nach Jahrzehnten bis Jahrhunderten erreicht und ergibt vor allem bei großen Feldern deutlich niedrigere Werte. Feste Annahmen: Im Monat mit dem größten Wärmebedarf (meist Januar) werden 16 % des jährlichen Wärmeentzugs entnommen; mittlere Oberflächentemperatur 11 °C; geothermischer Wärmestrom aus der Tiefe 0,065 W/m²; volumetrische Wärmekapazität des Untergrunds (Erdreich) 2,18 MJ/(m³·K); Bohrlochwiderstand 0,1 m·K/W; Bohrlochradius 75 mm; die Sole kommt 4 K kälter aus der Wärmepumpe zurück, als sie aus der Sonde kommt (Spreizung). Für eine detailliertere Berechnung mit der tatsächlichen Feldgeometrie und eigenen Annahmen können Sie den Geo-Check-Companion verwenden.</p>
+    </div>
+    <div class="space-y-1">
+        <h3 class="font-bold text-zinc-900 flex items-center gap-2">〰️ Grabenkollektor (GeoCollect)</h3>
+        <p class="text-sm text-zinc-600 leading-relaxed">Unter „Verfahren“ schalten Sie zwischen Erdwärmesonden und Grabenkollektor um; die gezeichneten Flächen bleiben erhalten, es wird jeweils nur das aktive Verfahren berechnet. Im Kollektormodus werden die Stränge (je 10 Module, 7 m²) geometrisch in der nutzbaren Fläche angeordnet: Reihenabstand 0,7 m, Verlegeschema „5 m, U-förmig“ (zwei Reihen à 5 m) oder „10 m, gerade“ (eine Reihe). Das Werkzeug probiert mehrere Richtungen und nimmt die mit den meisten Strängen. Zur Kontrolle wird zusätzlich die nutzbare Fläche ÷ 7 m² angezeigt; liegt die Anzahl deutlich darunter, ist die Fläche schmal oder verwinkelt. Die Entzugsleistung je m² und die Jahresarbeit stammen aus der Leistungstabelle des Herstellers (Planungs- und Installationshandbuch, Anlage 7.1) für die gewählte Klimazone (Standard: Potsdam) und Bodenart (Standard: Sand, typisch für Berlin). Gerechnet wird mit dem kleineren Wert aus Tabellenleistung und Jahresarbeit ÷ Volllaststunden; die Tabellenwerte entsprechen rund 1.770 Volllaststunden (Potsdam, Sand). Die Heizleistung folgt aus der festen Jahresarbeitszahl 5 (Entzugsleistung × 5/4), der Volumenstrom aus 300 l/h je Strang. Abstände: zu Gebäuden 1 m wie im Handbuch, zu Bäumen wie bei den Sonden. In Berlin werden zusätzlich Wasserschutzgebiete (Geoportal Berlin) und der Grundwasserflurabstand (Umweltatlas 2020, mittlerer Stand) abgefragt. Wasserschutzgebiete schließen die Fläche nicht aus; der Hinweis nennt, was das Handbuch dazu sagt (es entscheidet die Untere Wasserbehörde). Zum Flurabstand erscheinen die Hinweise des Handbuchs: unter 1,5 m Auslegung auf −6 °C (Kap. 2.3), unter 2,5 m kann der Abstand zwischen Kollektor-Unterkante (1,5 m) und höchstem Grundwasserstand unter 1 m liegen (Anlage 7.7), im Wasserschutzgebiet unter 3,5 m ggf. Bentonit-Sperrschicht (Kap. 4.7). Gefälle und Kosten werden nicht berücksichtigt.</p>
     </div>
     <div class="space-y-1">
         <h3 class="font-bold text-zinc-900 flex items-center gap-2">🏠 Geo-Check-Companion</h3>
@@ -1278,6 +1414,13 @@
         var customTreesLayer = L.layerGroup().addTo(map); // Manuell gezeichnete Bäume (nicht in der Basiskarte)
         var bufferLayer = L.layerGroup().addTo(map); // Neuer Layer für Puffer
         var geothermalPointsLayer = L.layerGroup().addTo(map);
+        var kollektorLayer = L.layerGroup().addTo(map); // Stränge des Grabenkollektors (Linien)
+        // Verfahren: 'sonden' (Erdwärmesonden) oder 'kollektor' (Grabenkollektor)
+        let verfahren = 'sonden';
+        // Ergebnis der Anordnung: { anzahl, kontrolle, flaeche, schema } oder null
+        let kollektorZustand = null;
+        // Standortabfrage im Kollektormodus: { imBerlin, wsg: [{zone, wasserwerk}] | null, flur: Klasse | null, punkte } oder null
+        let kollektorStandort = null;
         var adjustedPolygonLayer = L.layerGroup().addTo(map);
         var deleteModeActive = false;
         let buildingIdCounter = 1; // Zähler für Gebäude-IDs
@@ -1379,7 +1522,7 @@
             d.toolbar.actions = { title: 'Zeichnen abbrechen', text: 'Abbrechen' };
             d.toolbar.finish = { title: 'Zeichnen beenden', text: 'Fertig' };
             d.toolbar.undo = { title: 'Letzten Punkt löschen', text: 'Letzten Punkt löschen' };
-            d.toolbar.buttons.polygon = mode === 'restriction' ? 'Restriktionsfläche zeichnen' : 'Sondenfeld zeichnen';
+            d.toolbar.buttons.polygon = mode === 'restriction' ? 'Restriktionsfläche zeichnen' : feldName() + ' zeichnen';
             d.toolbar.buttons.circlemarker = 'Baum setzen';
             d.handlers.polygon.tooltip = {
                 start: 'Klicken, um die Fläche zu beginnen.',
@@ -2129,6 +2272,612 @@
         }
         // OSM_TREES_END
 
+        // KOLLEKTOR_BEGIN
+        // Grabenkollektor: Kennwerte, Rechnung und Anordnung der Stränge. Quelle der Kennwerte:
+        // GeoCollect, Planungs- und Installationshandbuch (Kap. 2, 4 und Anlage 7.1).
+        // DOM-frei, damit der Block mit Node geprüft werden kann.
+
+        // Leistungstabelle 7.1: Entzugsleistung [W/m²] und Jahresarbeit [kWh/(m²·a)] je Klimazone,
+        // jeweils für Sand, Lehm/Schluff und sandigen Ton. Gilt für 0,7 m Verlegeabstand und einen
+        // Arbeitsbereich der Wärmepumpe bis −7/−10 °C (Fußnote der Tabelle).
+        const KOLLEKTOR_ZONEN = [
+            { nr: 1, ort: "Bremerhaven", region: "Nordseeküste", w: [144, 158, 174], kwh: [273, 284, 295] },
+            { nr: 2, ort: "Rostock-Warnemünde", region: "Ostseeküste", w: [125, 138, 151], kwh: [265, 276, 287] },
+            { nr: 3, ort: "Hamburg-Fuhlsbüttel", region: "Nordwestdeutsches Tiefland", w: [144, 158, 174], kwh: [270, 281, 292] },
+            { nr: 4, ort: "Potsdam", region: "Nordostdeutsches Tiefland", w: [134, 147, 162], kwh: [237, 246, 256] },
+            { nr: 5, ort: "Essen", region: "Nordrhein-westfälische Bucht & Emsland", w: [144, 158, 174], kwh: [286, 297, 309] },
+            { nr: 6, ort: "Bad Marienberg", region: "Nördliche und westliche Mittelgebirge, Randgebiete", w: [132, 145, 160], kwh: [291, 303, 315] },
+            { nr: 7, ort: "Kassel", region: "Nördliche und westliche Mittelgebirge, zentrale Bereiche", w: [137, 151, 166], kwh: [257, 268, 278] },
+            { nr: 8, ort: "Braunlage", region: "Oberharz und Schwarzwald (mittlere Lage)", w: [125, 138, 151], kwh: [304, 316, 329] },
+            { nr: 9, ort: "Chemnitz", region: "Thüringer Becken und sächsisches Hügelland", w: [123, 135, 149], kwh: [255, 265, 276] },
+            { nr: 10, ort: "Hof", region: "Südöstliche Mittelgebirge bis 1.000 m", w: [123, 135, 149], kwh: [257, 268, 278] },
+            { nr: 11, ort: "Fichtelberg", region: "Erzgebirge, Böhmer- und Schwarzwald oberhalb 1.000 m", w: [94, 103, 114], kwh: [257, 268, 278] },
+            { nr: 12, ort: "Mannheim", region: "Oberrheingraben und unteres Neckartal", w: [151, 166, 183], kwh: [242, 251, 262] },
+            { nr: 13, ort: "Passau", region: "Schwäbisch-fränkisches Stufenland und Alpenvorland", w: [125, 138, 151], kwh: [263, 273, 284] },
+            { nr: 14, ort: "Stötten", region: "Schwäbische Alb und Baar", w: [130, 143, 157], kwh: [273, 284, 295] },
+            { nr: 15, ort: "Garmisch-Partenkirchen", region: "Alpenrand und Täler", w: [134, 147, 162], kwh: [270, 281, 292] }
+        ];
+        const KOLLEKTOR_BODENARTEN = ["Sand", "Lehm/Schluff", "Sandiger Ton"];
+        const KOLLEKTOR_STANDARD = { zone: 4, boden: 0, schema: 5 };
+
+        // Feste Annahmen laut Handbuch.
+        const KOLLEKTOR = {
+            module: 10,               // Module je Strang
+            flaeche: 7,               // aktivierte Fläche je Strang [m²] (Kap. 2.1, Anlage 7.7)
+            reihenAbstand: 0.7,       // Abstand der Modulreihen [m] (Kap. 2.1)
+            dicke: 0.04,              // Dicke eines Moduls [m] (Anlage 7.2)
+            jaz: 5,                   // Jahresarbeitszahl der Auslegung (Kap. 4.1.1)
+            volumenstrom: 300,        // Durchfluss je Strang [l/h] (Kap. 4.1.2)
+            einbautiefe: 1.5          // Unterkante der Module unter Gelände [m] (Kap. 2.1)
+        };
+        // Verlegeschema: 5 = zwei benachbarte Reihen à 5 m, an einem Ende verbunden (Kap. 4.2);
+        // 10 = eine gerade Reihe à 10 m (Kap. 4.4).
+        const KOLLEKTOR_SCHEMATA = {
+            5: { laenge: 5, reihen: 2, text: "5 m, U-förmig (2 Reihen)" },
+            10: { laenge: 10, reihen: 1, text: "10 m, gerade (1 Reihe)" }
+        };
+
+        function kollektorZone(nr) {
+            return KOLLEKTOR_ZONEN.find(z => z.nr === nr) || KOLLEKTOR_ZONEN.find(z => z.nr === KOLLEKTOR_STANDARD.zone);
+        }
+
+        // Potenzial für n Stränge. Die Entzugsleistung ist der kleinere Wert aus Tabellenleistung und
+        // Tabellen-Jahresarbeit ÷ Volllaststunden (die ungünstigste Auslegung bestimmt, Kap. 4.1).
+        // Heizleistung und Heizwärme mit JAZ 5: Entzug × 5/4.
+        function kollektorPotenzial(n, zoneNr, boden, volllaststunden) {
+            const z = kollektorZone(zoneNr);
+            const b = KOLLEKTOR_BODENARTEN[boden] ? boden : 0;
+            const wm2 = z.w[b], kwhm2 = z.kwh[b];
+            const stunden = volllaststunden > 0 ? volllaststunden : 1800;
+            const flaeche = Math.max(0, n) * KOLLEKTOR.flaeche;
+            const leistungTabelle = flaeche * wm2 / 1000;              // kW
+            const jahresarbeit = flaeche * kwhm2 / 1000;               // MWh/a
+            const leistungAusArbeit = jahresarbeit * 1000 / stunden;   // kW
+            const entzugKW = Math.min(leistungTabelle, leistungAusArbeit);
+            const entzugMWh = entzugKW * stunden / 1000;
+            const f = KOLLEKTOR.jaz / (KOLLEKTOR.jaz - 1);
+            return {
+                zone: z, bodenart: KOLLEKTOR_BODENARTEN[b], wm2, kwhm2, stunden, flaeche,
+                leistungTabelle, jahresarbeit, entzugKW,
+                begrenzt: leistungAusArbeit < leistungTabelle,
+                stundenTabelle: kwhm2 * 1000 / wm2,
+                heizKW: entzugKW * f, entzugMWh, heizMWh: entzugMWh * f,
+                volumenstrom: Math.max(0, n) * KOLLEKTOR.volumenstrom
+            };
+        }
+
+        // Kontrollwert: nutzbare Fläche ÷ 7 m², abgerundet.
+        function kollektorKontrolle(flaecheM2) {
+            return flaecheM2 > 0 ? Math.floor(flaecheM2 / KOLLEKTOR.flaeche + 1e-9) : 0;
+        }
+
+        // Ebener Rahmen in Metern um den Mittelpunkt der Polygone ([lng, lat] <-> [x, y]).
+        function kollektorRahmen(polygone) {
+            let sx = 0, sy = 0, n = 0;
+            polygone.forEach(p => p[0].forEach(c => { sx += c[0]; sy += c[1]; n++; }));
+            const lon0 = sx / n, lat0 = sy / n;
+            const ky = 111320, kx = 111320 * Math.cos(lat0 * Math.PI / 180);
+            return {
+                hin: c => [(c[0] - lon0) * kx, (c[1] - lat0) * ky],
+                zurueck: p => [p[0] / kx + lon0, p[1] / ky + lat0]
+            };
+        }
+
+        // Richtungen (Grad, 0-180) der Außenkanten ab 2 m, nach Gesamtlänge sortiert.
+        function kollektorKantenRichtungen(ringeXY, max) {
+            const laenge = new Map();
+            ringeXY.forEach(r => {
+                for (let i = 0; i < r.length - 1; i++) {
+                    const dx = r[i + 1][0] - r[i][0], dy = r[i + 1][1] - r[i][1];
+                    const l = Math.hypot(dx, dy);
+                    if (l < 2) continue;
+                    let w = Math.atan2(dy, dx) * 180 / Math.PI;
+                    w = Math.round((((w % 180) + 180) % 180) * 2) / 2 % 180;
+                    laenge.set(w, (laenge.get(w) || 0) + l);
+                }
+            });
+            return [...laenge.entries()].sort((a, b) => b[1] - a[1]).slice(0, max).map(e => e[0]);
+        }
+
+        // Schnitt einer Geraden t = const mit den Kanten eines Polygons (gerade-ungerade-Regel).
+        // E: Kanten als [sa, ta, sb, tb, ...]; idx: Nummern der Kanten, die t erreichen können.
+        // -> Intervalle in s, sortiert.
+        function kollektorSchnitt(E, idx, von, bis, t) {
+            const xs = [];
+            for (let j = von; j < bis; j++) {
+                const o = idx[j] * 4, ta = E[o + 1], tb = E[o + 3];
+                if ((ta <= t && t < tb) || (tb <= t && t < ta)) xs.push(E[o] + (t - ta) / (tb - ta) * (E[o + 2] - E[o]));
+            }
+            xs.sort((a, b) => a - b);
+            const iv = [];
+            for (let i = 0; i + 1 < xs.length; i += 2) if (xs[i + 1] > xs[i]) iv.push([xs[i], xs[i + 1]]);
+            return iv;
+        }
+
+        function kollektorSchneide(a, b) {
+            const r = [];
+            let i = 0, j = 0;
+            while (i < a.length && j < b.length) {
+                const s = Math.max(a[i][0], b[j][0]), e = Math.min(a[i][1], b[j][1]);
+                if (e > s) r.push([s, e]);
+                if (a[i][1] < b[j][1]) i++; else j++;
+            }
+            return r;
+        }
+
+        function kollektorVereinige(iv) {
+            iv.sort((a, b) => a[0] - b[0]);
+            const r = [];
+            for (const x of iv) {
+                if (r.length && x[0] <= r[r.length - 1][1]) r[r.length - 1][1] = Math.max(r[r.length - 1][1], x[1]);
+                else r.push([x[0], x[1]]);
+            }
+            return r;
+        }
+
+        // Kanten aller Polygone, gedreht in die Richtung winkel (Grad): s entlang der Reihen, t quer.
+        // -> { polys: [Float64Array [sa, ta, sb, tb, ...]], tmin, tmax }
+        function kollektorKanten(polygoneXY, winkel) {
+            const c = Math.cos(winkel * Math.PI / 180), s = Math.sin(winkel * Math.PI / 180);
+            let tmin = Infinity, tmax = -Infinity;
+            const polys = polygoneXY.map(ringe => {
+                let n = 0;
+                ringe.forEach(r => { n += Math.max(0, r.length - 1); });
+                const E = new Float64Array(4 * n);
+                let m = 0;
+                ringe.forEach(r => {
+                    for (let i = 0; i < r.length - 1; i++) {
+                        const a = r[i], b = r[i + 1];
+                        const ta = -a[0] * s + a[1] * c, tb = -b[0] * s + b[1] * c;
+                        if (ta === tb) continue;
+                        E[m++] = a[0] * c + a[1] * s; E[m++] = ta; E[m++] = b[0] * c + b[1] * s; E[m++] = tb;
+                        if (ta < tmin) tmin = ta; if (tb < tmin) tmin = tb;
+                        if (ta > tmax) tmax = ta; if (tb > tmax) tmax = tb;
+                    }
+                });
+                return E.subarray(0, m);
+            });
+            return { polys, tmin, tmax };
+        }
+
+        // Reihen im Abstand KOLLEKTOR.reihenAbstand, die erste um phase (m) verschoben: je Reihe die
+        // Intervalle, in denen ein Modul (Dicke KOLLEKTOR.dicke) ganz in der nutzbaren Fläche liegt.
+        function kollektorReihen(kanten, phase) {
+            const d = KOLLEKTOR.reihenAbstand, h = KOLLEKTOR.dicke / 2;
+            const { polys, tmin, tmax } = kanten;
+            if (!(tmax > tmin)) return { t0: 0, reihen: [] };
+            const t0 = Math.floor(tmin / d) * d + phase;
+            const anzahl = Math.max(0, Math.floor((tmax - t0) / d) + 1);
+            // Je Polygon: welche Kanten welche Reihe erreichen (kompakt: Start je Reihe + Kantennummern).
+            const eimer = polys.map(E => {
+                const ne = E.length / 4, lo = new Int32Array(ne), hi = new Int32Array(ne);
+                const start = new Int32Array(anzahl + 1);
+                for (let k = 0; k < ne; k++) {
+                    const a = E[4 * k + 1], b = E[4 * k + 3];
+                    lo[k] = Math.max(0, Math.ceil((Math.min(a, b) - h - t0) / d));
+                    hi[k] = Math.min(anzahl - 1, Math.floor((Math.max(a, b) + h - t0) / d));
+                    for (let i = lo[k]; i <= hi[k]; i++) start[i + 1]++;
+                }
+                for (let i = 0; i < anzahl; i++) start[i + 1] += start[i];
+                const pos = start.slice(0, anzahl), idx = new Int32Array(start[anzahl]);
+                for (let k = 0; k < ne; k++) for (let i = lo[k]; i <= hi[k]; i++) idx[pos[i]++] = k;
+                return { E, start, idx };
+            });
+            const reihen = [];
+            for (let i = 0; i < anzahl; i++) {
+                const t = t0 + i * d;
+                let alle = [];
+                eimer.forEach(({ E, start, idx }) => {
+                    if (start[i + 1] === start[i]) return;
+                    alle = alle.concat(kollektorSchneide(kollektorSchnitt(E, idx, start[i], start[i + 1], t - h),
+                        kollektorSchnitt(E, idx, start[i], start[i + 1], t + h)));
+                });
+                reihen.push(eimer.length > 1 ? kollektorVereinige(alle) : alle);
+            }
+            return { t0, reihen };
+        }
+
+        // Stränge aus den Reihen: Schema 10 je Reihe, Schema 5 in Paaren benachbarter Reihen
+        // (beste Paarung über dynamische Programmierung). -> [{ reihe, s0, s1 }] (reihe: erste Reihe)
+        function kollektorStraenge(reihen, schema) {
+            const L = KOLLEKTOR_SCHEMATA[schema].laenge, eps = 1e-3;   // 1 mm Toleranz (Rundung des Rahmens)
+            const stuecke = iv => {
+                const r = [];
+                iv.forEach(([a, b]) => { const n = Math.floor((b - a + eps) / L); for (let k = 0; k < n; k++) r.push([a + k * L, a + (k + 1) * L]); });
+                return r;
+            };
+            if (KOLLEKTOR_SCHEMATA[schema].reihen === 1) {
+                const r = [];
+                reihen.forEach((iv, i) => stuecke(iv).forEach(([s0, s1]) => r.push({ reihe: i, s0, s1 })));
+                return r;
+            }
+            const n = reihen.length;
+            const paar = i => stuecke(kollektorSchneide(reihen[i], reihen[i + 1]));
+            const best = new Array(n + 1).fill(0), wahl = new Array(n + 1).fill(null);
+            for (let i = 2; i <= n; i++) {
+                const p = paar(i - 2);
+                best[i] = best[i - 1]; wahl[i] = null;
+                if (best[i - 2] + p.length > best[i]) { best[i] = best[i - 2] + p.length; wahl[i] = p; }
+            }
+            const r = [];
+            for (let i = n; i >= 2;) {
+                if (wahl[i]) { wahl[i].forEach(([s0, s1]) => r.push({ reihe: i - 2, s0, s1 })); i -= 2; } else i--;
+            }
+            return r;
+        }
+
+        // Ordnet die Stränge in den Polygonen an (GeoJSON-Koordinaten [lng, lat], je Polygon
+        // [außen, Loch, ...]). Probiert Richtungen (Hauptkanten und alle 5°) und vier Lagen der
+        // ersten Reihe; die Anordnung mit den meisten Strängen gewinnt.
+        // -> { anzahl, winkel, linien: [[[lng, lat], ...], ...] } (eine Linie je Strang)
+        function kollektorAnordnen(polygone, schema) {
+            const sch = KOLLEKTOR_SCHEMATA[schema] ? schema : KOLLEKTOR_STANDARD.schema;
+            if (!polygone.length) return { anzahl: 0, winkel: null, linien: [] };
+            const F = kollektorRahmen(polygone);
+            const polygoneXY = polygone.map(p => p.map(r => r.map(F.hin)));
+            const winkel = kollektorKantenRichtungen(polygoneXY.map(p => p[0]), 8);
+            for (let w = 0; w < 180; w += 5) if (!winkel.some(x => Math.abs(x - w) < 0.25)) winkel.push(w);
+            const d = KOLLEKTOR.reihenAbstand, PHASEN = 4;
+            let bestes = null;
+            for (const w of winkel) {
+                const kanten = kollektorKanten(polygoneXY, w);
+                for (let p = 0; p < PHASEN; p++) {
+                    const { t0, reihen } = kollektorReihen(kanten, p * d / PHASEN);
+                    const st = kollektorStraenge(reihen, sch);
+                    if (!bestes || st.length > bestes.st.length) bestes = { w, t0, st };
+                }
+            }
+            const c = Math.cos(bestes.w * Math.PI / 180), s = Math.sin(bestes.w * Math.PI / 180);
+            const punkt = (sv, t) => F.zurueck([sv * c - t * s, sv * s + t * c]);
+            const linien = bestes.st.map(x => {
+                const ta = bestes.t0 + x.reihe * d;
+                if (KOLLEKTOR_SCHEMATA[sch].reihen === 1) return [punkt(x.s0, ta), punkt(x.s1, ta)];
+                const tb = ta + d;
+                return [punkt(x.s0, ta), punkt(x.s1, ta), punkt(x.s1, tb), punkt(x.s0, tb)];
+            });
+            return { anzahl: bestes.st.length, winkel: bestes.w, linien };
+        }
+
+        // Klasse des Flurabstands aus dem Umweltatlas (z. B. "3 - 4 m", "< 0,5", "> 40 m", "1,0 - 1,5 m").
+        // -> { text, unten, oben } in m; gespannte Gebiete: { text, gespannt: true }; sonst null.
+        function flurabstandKlasse(text) {
+            if (!text) return null;
+            const t = String(text).trim();
+            if (/gespannt/i.test(t)) return { text: t, gespannt: true };
+            const z = (t.match(/\d+(?:[.,]\d+)?/g) || []).map(x => parseFloat(x.replace(",", ".")));
+            if (!z.length) return null;
+            if (/^</.test(t)) return { text: t, unten: 0, oben: z[0] };
+            if (/^>/.test(t)) return { text: t, unten: z[0], oben: Infinity };
+            return { text: t, unten: z[0], oben: z.length > 1 ? z[1] : z[0] };
+        }
+
+        // Hinweise laut Handbuch zum Grundwasser. kl: flurabstandKlasse(); imWsg: Fläche berührt ein
+        // Wasserschutzgebiet. Maßgeblich ist die Untergrenze der Klasse (ungünstigster Wert).
+        function grundwasserHinweise(kl, imWsg) {
+            if (!kl || kl.gespannt) return [];
+            const uk = KOLLEKTOR.einbautiefe, r = [];
+            if (kl.unten < uk) r.push(`Flurabstand unter ${zahlDe(uk)} m: Grundwasser kann bis in Höhe der Kollektoren anstehen. ` +
+                "Laut Handbuch (Kap. 2.3) wird dann mit −6 °C tiefster Soletemperatur ausgelegt; die Anlage wird größer als hier berechnet.");
+            if (kl.unten < uk + 1) r.push(`Flurabstand unter ${zahlDe(uk + 1)} m: Der Abstand zwischen Unterkante der Kollektoren (${zahlDe(uk)} m) ` +
+                "und höchstem Grundwasserstand kann unter 1 m liegen. Diesen Abstand fragt die Anzeige bei der Unteren Wasserbehörde ab (Handbuch, Anlage 7.7).");
+            if (imWsg && kl.unten < uk + 2) r.push(`Im Wasserschutzgebiet mit Flurabstand unter ${zahlDe(uk + 2)} m: Liegen weniger als 2 m zwischen Einbautiefe ` +
+                "und höchstem Grundwasserstand, kann eine Bentonit-Sperrschicht vorgeschrieben werden; bei schwach durchlässigem Boden genügt meist 1 m (Handbuch, Kap. 4.7).");
+            return r;
+        }
+
+        // Hinweis zu Wasserschutzgebieten. zonen: [{ zone: "III A", wasserwerk: "Tegel" }, ...]
+        function wsgHinweis(zonen) {
+            if (!zonen || !zonen.length) return "";
+            const namen = [...new Set(zonen.map(z => `${z.wasserwerk}, Zone ${z.zone}`))].join("; ");
+            const eng = zonen.some(z => /^(I|II)$/.test(String(z.zone).trim()));
+            return `Die Fläche liegt im Wasserschutzgebiet (${namen}). ` + (eng
+                ? "Der Hersteller nennt Grabenkollektoren nur in Zone III A/B als meist realisierbar; zu Zone I und II macht er keine Angabe."
+                : "Laut Hersteller sind Grabenkollektoren in Zone III A/B meist realisierbar, ggf. mit zusätzlichen Auflagen (z. B. Druckwächter, Bentonit-Sperrschicht). Es entscheidet die Untere Wasserbehörde.");
+        }
+
+        function zahlDe(x) {
+            return x.toLocaleString("de-DE", { maximumFractionDigits: 2 });
+        }
+        // KOLLEKTOR_END
+
+        // ---------------------------------------------------------------
+        // Verfahren umschalten und Grabenkollektor auf der Seite
+        // ---------------------------------------------------------------
+        function istKollektor() { return verfahren === 'kollektor'; }
+        function hatErgebnis() {
+            return geothermalPointsLayer.getLayers().length > 0 || kollektorLayer.getLayers().length > 0;
+        }
+        function feldName() { return istKollektor() ? 'Kollektorfeld' : 'Sondenfeld'; }
+
+        // Abstände je Verfahren: Beim Umschalten merkt sich jedes Verfahren seine Werte.
+        // Kollektor: 1 m zu Gebäuden (Mauerwerk, Handbuch Kap. 2.2), Bäume wie bei Sonden.
+        const ABSTAENDE = {
+            sonden: { gebäudeAbstand: '3', bäumeAbstand: '3', restriktionAbstand: '0' },
+            kollektor: { gebäudeAbstand: '1', bäumeAbstand: '3', restriktionAbstand: '0' }
+        };
+
+        // neu: 'sonden' oder 'kollektor'. Liegt schon ein Ergebnis vor, wird mit dem neuen Verfahren
+        // gleich neu gerechnet (außer neuRechnen: false, z. B. beim Import).
+        function setzeVerfahren(neu, neuRechnen = true) {
+            if (neu === verfahren) return;
+            const hatte = hatErgebnis();
+            Object.keys(ABSTAENDE[verfahren]).forEach(id => { ABSTAENDE[verfahren][id] = document.getElementById(id).value; });
+            verfahren = neu;
+            Object.keys(ABSTAENDE[neu]).forEach(id => { document.getElementById(id).value = ABSTAENDE[neu][id]; });
+            zeigeVerfahren();
+            geothermalPointsLayer.clearLayers();
+            kollektorLayer.clearLayers();
+            adjustedPolygonLayer.clearLayers();
+            kollektorZustand = null;
+            kollektorStandort = null;
+            exportAuflagen = '';
+            setzeErgebnisseLeer();
+            setzeStandortLeer();
+            if (hatte && neuRechnen && drawnItems.getLayers().length > 0) executeFullProcess();
+        }
+
+        function zeigeVerfahren() {
+            document.querySelectorAll('[data-nur]').forEach(el => el.classList.toggle('verfahren-aus', el.dataset.nur !== verfahren));
+            document.querySelectorAll('#verfahrenWahl [data-verfahren]').forEach(b =>
+                b.setAttribute('aria-pressed', String(b.dataset.verfahren === verfahren)));
+            const k = istKollektor();
+            document.getElementById('feldKnopfText').textContent = feldName();
+            document.querySelector('#modusLeiste [data-modus="sondenfeld"]').title = k
+                ? 'Kollektorfeld zeichnen: Fläche, in der die Kollektorstränge angeordnet werden'
+                : 'Sondenfeld zeichnen: Fläche, in der die Sonden angeordnet werden';
+            document.querySelector('#modusLeiste [data-modus="restriction"]').title = k
+                ? 'Restriktionsfläche zeichnen: Fläche, auf der keine Kollektoren liegen dürfen'
+                : 'Restriktionsfläche zeichnen: Fläche, auf der keine Sonden stehen dürfen';
+            document.getElementById('startKnopfText').textContent = feldName() + ' zeichnen';
+            document.getElementById('startText').textContent = k
+                ? 'Zeichnen Sie die Fläche für den Grabenkollektor auf die Karte, danach „Berechnen“ klicken.'
+                : 'Zeichnen Sie die Fläche für die Sonden auf die Karte, danach „Berechnen“ klicken.';
+            MODUS.sondenfeld.text = feldName() + ': Punkte setzen, ersten Punkt zum Schließen anklicken.';
+            beendeZeichnen();
+            setzeDrawTexte(zeichenModus);
+            updateDrawOptions(zeichenModus);
+        }
+
+        // Alle nutzbaren Teilflächen als GeoJSON-Koordinaten (je Polygon [außen, Loch, ...]).
+        function nutzbarePolygone() {
+            const polygone = [];
+            (function finde(group) {
+                group.eachLayer(function (layer) {
+                    if (layer instanceof L.Polygon) {
+                        const g = layer.toGeoJSON().geometry;
+                        if (g.type === "Polygon") polygone.push(g.coordinates);
+                        else if (g.type === "MultiPolygon") g.coordinates.forEach(c => polygone.push(c));
+                    } else if (layer.eachLayer) {
+                        finde(layer);
+                    }
+                });
+            })(adjustedPolygonLayer);
+            return polygone;
+        }
+
+        function kollektorParameter() {
+            const zahl = (id, std) => { const v = parseInt(document.getElementById(id).value, 10); return Number.isFinite(v) ? v : std; };
+            return {
+                zone: zahl('klimazone', KOLLEKTOR_STANDARD.zone),
+                boden: zahl('bodenart', KOLLEKTOR_STANDARD.boden),
+                schema: zahl('verlegeschema', KOLLEKTOR_STANDARD.schema),
+                volllaststunden: parseFloat(document.getElementById('volllaststunden').value)
+            };
+        }
+
+        const KOLLEKTOR_HANDBUCH_TEXT = 'Laut Handbuch: keine Überbauung der Kollektorfläche (Ausnahme: versickerungsfähiges Pflaster); ' +
+            'Verteilerschacht höchstens 20 m vom Haus; Anbindeleitungen Verteiler–Stränge höchstens 50 m (bis 250 m mit 32-mm-Rohr). ' +
+            'Kennwerte: GeoCollect, Planungs- und Installationshandbuch (Leistungstabelle, Anlage 7.1).';
+
+        const KOLLEKTOR_LINIE = { color: '#ef4444', weight: 1.5, opacity: 0.95, interactive: false };
+
+        // Stränge in der nutzbaren Fläche anordnen und als Linien zeichnen (eine Linie je Strang).
+        function generateKollektorFeld() {
+            try {
+                kollektorLayer.clearLayers();
+                const polygone = nutzbarePolygone();
+                const schema = kollektorParameter().schema;
+                const flaeche = polygone.reduce((a, p) => { try { return a + turf.area(turf.polygon(p)); } catch (e) { return a; } }, 0);
+                const MAX_SUBPOLYGONS = 200;
+                if (polygone.length > MAX_SUBPOLYGONS) {
+                    showErrorDialog(`Die Anzahl der resultierenden Teilflächen (${polygone.length}) ist zu hoch. Bitte zeichnen Sie ein kleineres Polygon (max. ${MAX_SUBPOLYGONS} Teilflächen), um den Prozess fortzusetzen.`);
+                    return;
+                }
+                const t = performance.now();
+                const erg = kollektorAnordnen(polygone, schema);
+                addDebugLog(`Kollektor: ${erg.anzahl} Stränge (Richtung ${erg.winkel}°) in ${Math.round(performance.now() - t)} ms.`);
+                erg.linien.forEach(l => L.polyline(l.map(([lng, lat]) => [lat, lng]), KOLLEKTOR_LINIE).addTo(kollektorLayer));
+                // Das andere Verlegeschema nur zum Vergleich für den Hinweis rechnen.
+                const anderes = Object.keys(KOLLEKTOR_SCHEMATA).map(Number).find(k => k !== schema);
+                const alternativ = anderes ? { schema: anderes, anzahl: kollektorAnordnen(polygone, anderes).anzahl } : null;
+                kollektorZustand = { anzahl: erg.anzahl, kontrolle: kollektorKontrolle(flaeche), flaeche, schema, alternativ };
+                updateResults();
+            } catch (error) {
+                addDebugLog(`Fehler bei der Kollektoranordnung: ${error.message}`);
+            }
+        }
+
+        function formatKW(kw) {
+            if (!Number.isFinite(kw)) return LEER;
+            return kw.toLocaleString('de-DE', { minimumFractionDigits: kw < 100 ? 1 : 0, maximumFractionDigits: kw < 100 ? 1 : 0 });
+        }
+
+        // Hinweise zur Rechnung (Geometrie, Volllaststunden, Bodenart).
+        function kollektorHinweise(z, r, p) {
+            const h = [];
+            if (!z) return h;
+            const sch = KOLLEKTOR_SCHEMATA[z.schema] || KOLLEKTOR_SCHEMATA[KOLLEKTOR_STANDARD.schema];
+            if (z.anzahl === 0 && z.flaeche > 0) {
+                h.push(`In der nutzbaren Fläche hat kein ganzer Strang Platz. Ein Strang braucht beim Verlegeschema „${sch.text}“ ` +
+                    (sch.reihen === 2 ? 'zwei Reihen à 5 m im Abstand von 0,7 m.' : 'eine Reihe von 10 m.'));
+            } else if (z.kontrolle > 0 && z.anzahl < 0.85 * z.kontrolle) {
+                h.push(`Die Fläche ist schmal oder verwinkelt: Geometrisch passen ${z.anzahl} Stränge, nach Fläche ÷ 7 m² wären es ${z.kontrolle}. ` +
+                    `Gerechnet wird mit ${z.anzahl}.`);
+            }
+            const alt = z.alternativ;
+            if (alt && alt.anzahl > z.anzahl) {
+                const altSch = KOLLEKTOR_SCHEMATA[alt.schema];
+                h.push(`Mit dem Verlegeschema „${altSch.text}“ passen hier ${alt.anzahl} statt ${z.anzahl} Stränge.`);
+            }
+            if (z.anzahl > 0 && r.entzugKW < 0.95 * r.leistungTabelle) {
+                h.push(`Bei ${r.stunden.toLocaleString('de-DE')} Volllaststunden begrenzt die Jahresarbeit laut Tabelle (${r.kwhm2} kWh/m²) ` +
+                    `die Entzugsleistung auf ${formatKW(r.entzugKW)} statt ${formatKW(r.leistungTabelle)} kW. ` +
+                    `Die Tabellenwerte entsprechen rund ${(Math.round(r.stundenTabelle / 10) * 10).toLocaleString('de-DE')} Volllaststunden.`);
+            }
+            if (p.boden !== 0) {
+                h.push('Die Tabellenwerte für Lehm und Ton gelten für Böden mit kapillarer Struktur (Wassersättigung 15–50 %). ' +
+                    'Kompakter Lehm braucht laut Handbuch (Kap. 2.3) eine Drainage oder eine Auslegung auf −6 °C; die Anlage wird dann größer. ' +
+                    'Eingesandete Anlagen sind nach Bodenart Sand auszulegen (Kap. 2.3).');
+            }
+            return h;
+        }
+
+        function updateKollektorErgebnisse() {
+            const z = kollektorZustand;
+            const box = document.getElementById('eingabeHinweis');
+            if (!z) { box.classList.add('hidden'); return; }
+            const p = kollektorParameter();
+            const r = kollektorPotenzial(z.anzahl, p.zone, p.boden, p.volllaststunden);
+            const setze = (id, text) => { document.querySelector(`#${id} .font-mono`).textContent = text; };
+            setze('kollektorStraenge', `${z.anzahl.toLocaleString('de-DE')} (${(z.anzahl * KOLLEKTOR.module).toLocaleString('de-DE')} Module)`);
+            setze('kollektorKontrolle', Number.isFinite(z.kontrolle) ? `${z.kontrolle.toLocaleString('de-DE')} Stränge` : `${LEER} Stränge`);
+            setze('kollektorSpez', `${r.wm2} W/m²`);
+            setze('kollektorEntzug', `${formatKW(r.entzugKW)} kW`);
+            setze('kollektorHeiz', `${formatKW(r.heizKW)} kW`);
+            setze('kollektorJahresentzug', `${formatMWh(r.entzugMWh)} MWh/a`);
+            setze('kollektorHeizwaerme', `${formatMWh(r.heizMWh)} MWh/a`);
+            setze('kollektorVolumenstrom', `${(r.volumenstrom / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h`);
+            const hinweise = kollektorHinweise(z, r, p);
+            box.replaceChildren(...hinweise.map(text => { const el = document.createElement('p'); el.textContent = text; return el; }));
+            box.classList.toggle('hidden', hinweise.length === 0);
+        }
+
+        // Standort im Kollektormodus: Wasserschutzgebiete (WFS, Fläche) und Grundwasserflurabstand
+        // (WMS, ungünstigste Klasse an bis zu neun Punkten). Nur in Berlin.
+        const WSG_WFS = "https://gdi.berlin.de/services/wfs/wsg";
+        const FLURABSTAND_WMS = "https://gdi.berlin.de/services/wms/ua_flurabstand_2020?";
+        const FLURABSTAND_EBENE = "c_flurabstand2020";
+
+        // Gezeichnete Flächen als GeoJSON-Features.
+        function gezeichneteFlaechen() {
+            const f = [];
+            drawnItems.eachLayer(l => { if (l instanceof L.Polygon) f.push(l.toGeoJSON()); });
+            return f;
+        }
+
+        async function ladeWasserschutzgebiete(bbox, flaechen) {
+            const [south, west, north, east] = bbox;
+            const url = `${WSG_WFS}?service=WFS&version=2.0.0&request=GetFeature&typeNames=wsg:wsg` +
+                `&outputFormat=application/json&srsName=EPSG:4326` +
+                `&bbox=${south},${west},${north},${east},urn:ogc:def:crs:EPSG::4326`;
+            const data = await (await fetchWithRetry(url)).json();
+            const zonen = [];
+            (data.features || []).forEach(feature => {
+                if (!feature.geometry) return;
+                let f = feature;
+                if (turf.coordAll(f)[0][0] > 40) f = turf.flip(f);   // Achsenreihenfolge absichern (Berlin: lng ≈ 13)
+                if (flaechen.some(fl => { try { return turf.booleanIntersects(f, fl); } catch (e) { return false; } })) {
+                    const pr = f.properties || {};
+                    zonen.push({ zone: String(pr.zone || '?').trim(), wasserwerk: String(pr.wasserwerk || 'unbekannt').trim() });
+                }
+            });
+            const rang = z => ({ 'I': 0, 'II': 1, 'III': 2, 'III A': 3, 'III B': 4 }[z.zone] ?? 5);
+            return zonen.sort((a, b) => rang(a) - rang(b));
+        }
+
+        function flurabstandUrl(lng, lat) {
+            return `${FLURABSTAND_WMS}SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo&QUERY_LAYERS=${FLURABSTAND_EBENE}&LAYERS=${FLURABSTAND_EBENE}` +
+                `&STYLES=&INFO_FORMAT=text/xml&SRS=EPSG:4326&X=50&Y=50&WIDTH=101&HEIGHT=101` +
+                `&BBOX=${lng - 0.0005},${lat - 0.0005},${lng + 0.0005},${lat + 0.0005}`;
+        }
+
+        // Prüfpunkte: Mitten von bis zu neun über das Feld verteilten Strängen, ohne Stränge ein Punkt je Fläche.
+        function kollektorPruefpunkte(flaechen) {
+            const linien = kollektorLayer.getLayers();
+            if (linien.length) {
+                const n = Math.min(9, linien.length), punkte = [];
+                for (let i = 0; i < n; i++) {
+                    const ll = linien[Math.floor(i * (linien.length - 1) / Math.max(1, n - 1))].getLatLngs();
+                    punkte.push([ll.reduce((a, q) => a + q.lng, 0) / ll.length, ll.reduce((a, q) => a + q.lat, 0) / ll.length]);
+                }
+                return punkte;
+            }
+            return flaechen.slice(0, 9).map(f => turf.pointOnFeature(f).geometry.coordinates);
+        }
+
+        async function ladeFlurabstand(punkte) {
+            const klassen = await Promise.all(punkte.map(([lng, lat]) =>
+                fetchWithRetry(flurabstandUrl(lng, lat))
+                    .then(r => r.text())
+                    .then(text => {
+                        const m = /<ua_flurabstand_2020:Flurabstand>([^<]*)</.exec(text);
+                        return m ? flurabstandKlasse(m[1]) : null;
+                    })
+                    .catch(e => { addDebugLog('Fehler Flurabstand: ' + e.message); return undefined; })));
+            if (klassen.every(k => k === undefined)) throw new Error('Flurabstand nicht abrufbar');
+            const mitWert = klassen.filter(k => k && !k.gespannt);
+            if (mitWert.length) return mitWert.reduce((a, b) => (b.unten < a.unten ? b : a));
+            return klassen.find(k => k && k.gespannt) || null;
+        }
+
+        async function pruefeKollektorStandort() {
+            const flaechen = gezeichneteFlaechen();
+            const bbox = getUserPolygonsBoundingBox(0);
+            if (!flaechen.length || !bbox) return;
+            const imBerlin = bboxIntersectsBerlin(bbox);
+            kollektorStandort = { imBerlin, wsg: null, flur: null, wsgFehler: false, flurFehler: false, punkte: 0 };
+            if (imBerlin) {
+                const punkte = kollektorPruefpunkte(flaechen);
+                kollektorStandort.punkte = punkte.length;
+                const [wsg, flur] = await Promise.all([
+                    ladeWasserschutzgebiete(bbox, flaechen).catch(e => { addDebugLog('Fehler Wasserschutzgebiete: ' + e.message); kollektorStandort.wsgFehler = true; return null; }),
+                    ladeFlurabstand(punkte).catch(e => { addDebugLog(e.message); kollektorStandort.flurFehler = true; return null; })
+                ]);
+                kollektorStandort.wsg = wsg;
+                kollektorStandort.flur = flur;
+            }
+            zeigeKollektorStandort();
+        }
+
+        // Texte zum Standort für Seite und Export: { wsg, flur, hinweise[] }
+        function kollektorStandortTexte() {
+            const st = kollektorStandort;
+            if (!st) return { wsg: LEER, flur: LEER, hinweise: [] };
+            if (!st.imBerlin) return { wsg: 'Keine Daten (nur Berlin)', flur: 'Keine Daten (nur Berlin)', hinweise: [] };
+            const wsg = st.wsgFehler ? 'Abfrage fehlgeschlagen'
+                : st.wsg && st.wsg.length ? [...new Set(st.wsg.map(z => `${z.wasserwerk}, Zone ${z.zone}`))].join('; ')
+                : 'Kein Wasserschutzgebiet';
+            const flur = st.flurFehler ? 'Abfrage fehlgeschlagen'
+                : !st.flur ? 'Keine Daten'
+                : st.flur.gespannt ? 'Gespannter Hauptgrundwasserleiter, kein Flurabstand angegeben'
+                : st.flur.text.replace(/\s*m$/, '').replace(/ - /g, ' – ');
+            const imWsg = !!(st.wsg && st.wsg.length);
+            const hinweise = [];
+            if (imWsg) hinweise.push(wsgHinweis(st.wsg));
+            hinweise.push(...grundwasserHinweise(st.flur, imWsg));
+            return { wsg, flur, hinweise };
+        }
+
+        function zeigeKollektorStandort() {
+            const t = kollektorStandortTexte(), st = kollektorStandort;
+            const setze = (id, titel, wert, farbe) => {
+                const el = document.getElementById(id);
+                el.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">${titel}</span> `;
+                el.append(document.createTextNode(wert));
+                el.classList.remove('text-zinc-500', 'text-amber-700', 'text-green-600');
+                el.classList.add(farbe);
+            };
+            const imWsg = !!(st && st.wsg && st.wsg.length);
+            setze('kollektorWsg', 'Wasserschutzgebiet', t.wsg, imWsg ? 'text-amber-700' : 'text-zinc-500');
+            const punkte = st && st.punkte > 1 ? ` (ungünstigster Wert an ${st.punkte} Punkten)` : '';
+            setze('kollektorFlurabstand', 'Grundwasserflurabstand [m]',
+                t.flur + (st && st.flur && !st.flur.gespannt ? punkte + '. Umweltatlas Berlin 2020, mittlerer Stand.' : ''),
+                grundwasserHinweise(st && st.flur, imWsg).length ? 'text-amber-700' : 'text-zinc-500');
+            const box = document.getElementById('kollektorStandortHinweis');
+            box.replaceChildren(...t.hinweise.map(text => { const p = document.createElement('p'); p.textContent = text; return p; }));
+            box.classList.toggle('hidden', t.hinweise.length === 0);
+        }
+
         // Zeigt die Hinweise zu Eingaben außerhalb des Gültigkeitsbereichs unter den Ergebnissen.
         // spezEntzug: berechnete spezifische Entzugsleistung [W/m] für die Kühlprüfung.
         function zeigeEingabeHinweise(params, anzahlSonden, spezEntzug) {
@@ -2168,7 +2917,9 @@
         // Results out of date: a distance changed, so the borehole field must be laid out again.
         // Marks the values red, explains why above them and highlights "Berechnen".
         const ERGEBNIS_IDS = ['nutzbareFlaeche', 'sondenAnzahl', 'spezEntzugsleistung', 'gesamteEntzugsleistung',
-            'heizleistung', 'jaehrlicherWaermeentzug', 'jaehrlicheHeizwaerme', 'jaehrlicherWaermeeintrag'];
+            'heizleistung', 'jaehrlicherWaermeentzug', 'jaehrlicheHeizwaerme', 'jaehrlicherWaermeeintrag',
+            'kollektorStraenge', 'kollektorKontrolle', 'kollektorSpez', 'kollektorEntzug', 'kollektorHeiz',
+            'kollektorJahresentzug', 'kollektorHeizwaerme', 'kollektorVolumenstrom'];
         function markiereVeraltet(veraltet) {
             ERGEBNIS_IDS.forEach(id => {
                 const span = document.querySelector(`#${id} .font-mono`);
@@ -2179,6 +2930,9 @@
                 }
             });
             document.getElementById('veraltetHinweis').classList.toggle('hidden', !veraltet);
+            document.getElementById('veraltetHinweis').textContent = istKollektor()
+                ? 'Eingaben geändert: Die rot markierten Werte gelten noch für das bisherige Kollektorfeld. Bitte erneut auf „Berechnen“ klicken.'
+                : 'Abstände geändert: Die rot markierten Werte gelten noch für das bisherige Sondenfeld. Bitte erneut auf „Berechnen“ klicken.';
             const button = document.getElementById('berechnenButton');
             ['ring-2', 'ring-red-400', 'ring-offset-2'].forEach(c => button.classList.toggle(c, veraltet));
         }
@@ -2186,7 +2940,9 @@
         function setzeErgebnisseLeer() {
             const leer = { nutzbareFlaeche: 'm²', sondenAnzahl: '', spezEntzugsleistung: 'W/m',
                 gesamteEntzugsleistung: 'kW', heizleistung: 'kW', jaehrlicherWaermeentzug: 'MWh/a',
-                jaehrlicheHeizwaerme: 'MWh/a', jaehrlicherWaermeeintrag: 'MWh/a' };
+                jaehrlicheHeizwaerme: 'MWh/a', jaehrlicherWaermeeintrag: 'MWh/a',
+                kollektorStraenge: '', kollektorKontrolle: 'Stränge', kollektorSpez: 'W/m²', kollektorEntzug: 'kW',
+                kollektorHeiz: 'kW', kollektorJahresentzug: 'MWh/a', kollektorHeizwaerme: 'MWh/a', kollektorVolumenstrom: 'm³/h' };
             Object.entries(leer).forEach(([id, einheit]) => {
                 document.querySelector(`#${id} .font-mono`).textContent = einheit ? `${LEER} ${einheit}` : LEER;
             });
@@ -2196,6 +2952,7 @@
 
         function updateResults() {
             markiereVeraltet(false);
+            if (istKollektor()) { updateKollektorErgebnisse(); return; }
             const params = getParameterValues();
             const anzahlSonden = geothermalPointsLayer.getLayers().length;
             const spezEntzugsleistung = spezifischeEntzugsleistung(params.lambdaBoden, anzahlSonden, params.sondenAbstand, params.sondenTiefe, params.volllaststunden, params.auslegungsJahre, params.regeneration); // W/m
@@ -2288,8 +3045,11 @@
                 addDebugLog("Suchpolygon entfernt.");
             }
             geothermalPointsLayer.clearLayers();
+            kollektorLayer.clearLayers();
+            kollektorZustand = null;
+            kollektorStandort = null;
             adjustedPolygonLayer.clearLayers();
-            setzeAutoTiefe(undefined);
+            if (!istKollektor()) setzeAutoTiefe(undefined);
 
             // Reset Displays
             exportAuflagen = '';
@@ -2329,7 +3089,8 @@
             // The Rupelton downloads are large (several MB, 4-7 s) and depend only on
             // the drawn area, so they start now and run while the boreholes are
             // computed; checkPotenzial picks the part it needs afterwards.
-            const rupelton = prefetchRupelton([polygonBounds.getSouth(), polygonBounds.getWest(),
+            // Im Kollektormodus gibt es keine Bohrung: kein Rupelton.
+            const rupelton = istKollektor() ? null : prefetchRupelton([polygonBounds.getSouth(), polygonBounds.getWest(),
                 polygonBounds.getNorth(), polygonBounds.getEast()]);
 
             // Short pauses between the synchronous steps only let the browser draw the
@@ -2352,22 +3113,32 @@
             logTimestamp("area adjusted");
 
             await sleep(PAUSE_MS);
-            addDebugLog("Sondenpunkte generieren...");
-            generateGeothermalPoints();
-            logTimestamp("sonden generated");
+            if (istKollektor()) {
+                addDebugLog("Kollektorstränge anordnen...");
+                generateKollektorFeld();
+                logTimestamp("kollektor angeordnet");
+            } else {
+                addDebugLog("Sondenpunkte generieren...");
+                generateGeothermalPoints();
+                logTimestamp("sonden generated");
+            }
 
             await sleep(PAUSE_MS);
             addDebugLog("Bereinige Elemente...");
             clearAllExceptSonden();
 
             addDebugLog("Führe Service-Abfragen (WFS/WMS) aus...");
-            // We run both concurrently and wait for them to finish
-            await Promise.all([
-                checkPotenzial(rupelton),
-                checkThermalConductivity()
-            ]);
-            // Ohne Ergebnis der Rupelton-Abfrage (z. B. keine Sonden) ist Auto nicht verfügbar.
-            if (tiefeAuto === undefined) { setzeAutoTiefe(null); updateResultsWithoutColorReset(); }
+            if (istKollektor()) {
+                await pruefeKollektorStandort();
+            } else {
+                // We run both concurrently and wait for them to finish
+                await Promise.all([
+                    checkPotenzial(rupelton),
+                    checkThermalConductivity()
+                ]);
+                // Ohne Ergebnis der Rupelton-Abfrage (z. B. keine Sonden) ist Auto nicht verfügbar.
+                if (tiefeAuto === undefined) { setzeAutoTiefe(null); updateResultsWithoutColorReset(); }
+            }
             logTimestamp("Service-Abfragen fertig");
 
             addDebugLog("Vollständiger Prozess abgeschlossen.");
@@ -2494,7 +3265,7 @@
         // Zeigt das Potenzial für die gewählten Volllaststunden (ohne neue Abfrage).
         function zeigePotenzial() {
             const resultElement = document.getElementById("geothermischesPotenzial");
-            if (!potenzialZustand || !resultElement) return;
+            if (!potenzialZustand || !resultElement || istKollektor()) return;
             const stunden = parseInt(document.getElementById("volllaststunden").value, 10);
             const { restriction, rupeltonTyp } = potenzialZustand;
             const entzug = potenzialZustand.entzug[stunden];
@@ -3300,19 +4071,7 @@
                 addDebugLog("Starte Anordnung der Sondenpunkte...");
                 // Alle nutzbaren Teilflächen (adjustedPolygonLayer) gemeinsam: so halten
                 // Sonden auch über Teilflächen und Nutzerpolygone hinweg den Abstand.
-                const polygone = [];
-                function findPolygons(group) {
-                    group.eachLayer(function (layer) {
-                        if (layer instanceof L.Polygon) {
-                            const g = layer.toGeoJSON().geometry;
-                            if (g.type === "Polygon") polygone.push(g.coordinates);
-                            else if (g.type === "MultiPolygon") g.coordinates.forEach(c => polygone.push(c));
-                        } else if (layer.eachLayer) {
-                            findPolygons(layer);
-                        }
-                    });
-                }
-                findPolygons(adjustedPolygonLayer);
+                const polygone = nutzbarePolygone();
 
                 if (polygone.length === 0) {
                     addDebugLog("No adjusted polygons found. The process cannot continue.");
@@ -3494,12 +4253,7 @@
         //Funktion Export als PDF
         ///-------
         function exportResultsToPDF(opt) {
-            // Check if probes were generated
-            const sondenCount = geothermalPointsLayer.getLayers().length;
-            if (sondenCount === 0) {
-                showErrorDialog("Es wurden keine Sonden ermittelt. Bitte klicken Sie auf 'Berechnen' und versuchen Sie es erneut.");
-                return;
-            }
+            if (!hatErgebnis()) { showErrorDialog(keinErgebnisText()); return; }
             // Focus map on user polygons (no animation, otherwise the
             // screenshot is taken while the map is still moving)
             let polygonBounds = new L.LatLngBounds();
@@ -3533,7 +4287,7 @@
                 })
                 .then((img) => {
                     const ergebnis = baueErgebnisPdf(img, polygonBounds.isValid() ? polygonBounds.getCenter() : null, opt);
-                    ergebnis.pdf.save("GeoCheck-Ergebnisse.pdf");
+                    ergebnis.pdf.save(istKollektor() ? "GeoCheck-Grabenkollektor.pdf" : "GeoCheck-Ergebnisse.pdf");
                     if (ergebnis.ohneKarte) {
                         showErrorDialog("Das PDF wurde ohne Karte erstellt: Ihr Browser hat das Auslesen der Karte blockiert (z. B. Brave-Schutzmaßnahmen gegen Fingerprinting). Deaktivieren Sie für diese Seite die Brave Shields oder nutzen Sie einen anderen Browser.");
                     }
@@ -3561,6 +4315,7 @@
         // Daten für PDF und PNG aus der Seite: Kennzahlen, Tabellen, Hinweise, Vergleich der Regeneration.
         // mitte: Mittelpunkt der Fläche (L.LatLng) oder null; opt: { projektname, regenerationsvergleich }.
         function sammleExportDaten(mitte, opt) {
+            if (istKollektor()) return sammleKollektorExportDaten(mitte, opt);
             const nachKomma = (x) => x.toLocaleString("de-DE", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
             const ort = mitte ? `Standort (Flächenmitte): ${nachKomma(mitte.lat)}° N, ${nachKomma(mitte.lng)}° O` : "";
             const anzahl = exportValue("sondenAnzahl")[0];
@@ -3608,8 +4363,63 @@
             const eingabeBox = document.getElementById("eingabeHinweis");
             const hinweise = eingabeBox.classList.contains("hidden") ? []
                 : Array.from(eingabeBox.children).map((p) => p.textContent.trim()).filter(Boolean);
-            return { ort, projekt: opt.projektname || "", kennzahlen, ergebnisse, standort, parameter, einschraenkung, auflage, hinweise,
+            return { titel: "Erdwärmesonden-Potenzial", legende: "Rote Punkte: Sondenstandorte",
+                ort, projekt: opt.projektname || "", kennzahlen, ergebnisse, standort, parameter, einschraenkung, auflage, hinweise,
                 sz: opt.regenerationsvergleich ? exportSzenarien() : null };
+        }
+
+        // Exportdaten im Kollektormodus: gleiche Gliederung wie bei den Sonden, ohne Regenerationsvergleich.
+        function sammleKollektorExportDaten(mitte, opt) {
+            const nachKomma = (x) => x.toLocaleString("de-DE", { minimumFractionDigits: 4, maximumFractionDigits: 4 });
+            const ort = mitte ? `Standort (Flächenmitte): ${nachKomma(mitte.lat)}° N, ${nachKomma(mitte.lng)}° O` : "";
+            const z = kollektorZustand || { anzahl: 0, kontrolle: 0 };
+            const p = kollektorParameter();
+            const zone = kollektorZone(p.zone);
+            const rest = (id) => exportValue(id).join(" ").replace(/\s+$/, "");
+            const spez = exportValue("kollektorSpez"), entzug = exportValue("kollektorEntzug"), heiz = exportValue("kollektorHeiz");
+            const kennzahlen = [
+                { label: "Stränge", wert: z.anzahl.toLocaleString("de-DE"), einheit: z.anzahl === 1 ? "Strang" : "Stränge",
+                    sub: `${(z.anzahl * KOLLEKTOR.module).toLocaleString("de-DE")} Module` },
+                { label: "Spez. Entzugsleistung", wert: spez[0], einheit: spez[1] },
+                { label: "Entzugsleistung", wert: entzug[0], einheit: entzug[1] },
+                { label: "Heizleistung", wert: heiz[0], einheit: heiz[1], sub: `bei JAZ ${KOLLEKTOR.jaz}` },
+            ];
+            const ergebnisse = [
+                { label: "Nutzbare Fläche", wert: rest("nutzbareFlaeche") },
+                { label: "Kontrolle: Fläche ÷ 7 m²", wert: `${z.kontrolle.toLocaleString("de-DE")} Stränge` },
+                { label: "Jährlicher Wärmeentzug", wert: rest("kollektorJahresentzug") },
+                { label: "Jährliche Heizwärme", wert: rest("kollektorHeizwaerme") },
+                { label: "Volumenstrom Sole", wert: rest("kollektorVolumenstrom"), sub: `${KOLLEKTOR.volumenstrom} l/h je Strang` },
+            ];
+            const t = kollektorStandortTexte();
+            const standort = [
+                { label: "Wasserschutzgebiet", wert: t.wsg, warn: !!(kollektorStandort && kollektorStandort.wsg && kollektorStandort.wsg.length),
+                    sub: "Geoportal Berlin" },
+                { label: "Grundwasserflurabstand", wert: /\d/.test(t.flur) && !/Abfrage/.test(t.flur) ? `${t.flur} m` : t.flur,
+                    sub: "Umweltatlas Berlin 2020, mittlerer Stand" },
+            ];
+            const schema = KOLLEKTOR_SCHEMATA[p.schema] || KOLLEKTOR_SCHEMATA[KOLLEKTOR_STANDARD.schema];
+            const parameter = [
+                { label: "Klimazone", wert: `${zone.nr} – ${zone.ort}` },
+                { label: "Bodenart", wert: KOLLEKTOR_BODENARTEN[p.boden] || KOLLEKTOR_BODENARTEN[0] },
+                { label: "Verlegeschema", wert: schema.text },
+                { label: "Reihenabstand", wert: `${KOLLEKTOR.reihenAbstand.toLocaleString("de-DE")} m` },
+                { label: "Einbautiefe (Unterkante)", wert: `${KOLLEKTOR.einbautiefe.toLocaleString("de-DE")} m` },
+                { label: "JAZ der Wärmepumpe", wert: String(KOLLEKTOR.jaz) },
+                { label: "Volllaststunden", wert: `${document.getElementById("volllaststunden").value} h/a` },
+                { label: "Abstand zu Gebäuden", wert: `${document.getElementById("gebäudeAbstand").value} m` },
+                { label: "Abstand zu Bäumen", wert: `${document.getElementById("bäumeAbstand").value} m`,
+                    sub: kronenAn() ? "mit Kronenradius, wenn vorhanden" : "" },
+                { label: "Abstand zu Restriktionsflächen", wert: `${document.getElementById("restriktionAbstand").value} m` },
+            ];
+            const eingabeBox = document.getElementById("eingabeHinweis");
+            const hinweise = (eingabeBox.classList.contains("hidden") ? []
+                : Array.from(eingabeBox.children).map((q) => q.textContent.trim()).filter(Boolean))
+                .concat(t.hinweise)
+                .concat([KOLLEKTOR_HANDBUCH_TEXT]);
+            return { titel: "Grabenkollektor-Potenzial", legende: "Rote Linien: Kollektorstränge",
+                ort, projekt: opt.projektname || "", kennzahlen, ergebnisse, standort, parameter,
+                einschraenkung: "", auflage: "", hinweise, sz: null };
         }
 
         // Ergebnis-PDF: A4 hoch, Kopf, Karte, vier Kennzahlen, Tabellen in zwei Spalten, Hinweise,
@@ -3640,7 +4450,7 @@
                 schrift("bold", 10, F.tinte);
                 pdf.text("Geo-Check light", RAND, 14);
                 schrift("normal", 8, F.grau);
-                pdf.text(erste ? `Erstellt am ${stand}` : "Erdwärmesonden-Potenzial", SEITE_B - RAND, 14, { align: "right" });
+                pdf.text(erste ? `Erstellt am ${stand}` : d.titel, SEITE_B - RAND, 14, { align: "right" });
                 strich(RAND, SEITE_B - RAND, 17.5, F.tinte, 0.35);
             };
             const neueSeite = () => { pdf.addPage(); kopf(false); y = 27; };
@@ -3679,7 +4489,7 @@
             pdf.setFillColor(F.akzent);
             pdf.rect(RAND, 24.5, 12, 1, "F");
             schrift("bold", 20, F.tinte);
-            pdf.text("Erdwärmesonden-Potenzial", RAND, 35);
+            pdf.text(d.titel, RAND, 35);
             // Zeilen unter dem Titel: Projekt (nur wenn angegeben) und Standort
             let yz = 41;
             if (d.projekt) {
@@ -3733,7 +4543,7 @@
             }
             schrift("normal", 7, F.grau);
             pdf.text("Kartengrundlage: © OpenStreetMap-Mitwirkende", RAND, y + 4);
-            pdf.text("Rote Punkte: Sondenstandorte", RAND + B, y + 4, { align: "right" });
+            pdf.text(d.legende, RAND + B, y + 4, { align: "right" });
             y += 11;
 
             // ---- Vier Kennzahlen
@@ -3856,12 +4666,15 @@
             return String(text || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
         }
 
+        function keinErgebnisText() {
+            return istKollektor()
+                ? "Es gibt noch kein Kollektorfeld. Bitte klicken Sie auf 'Berechnen' und versuchen Sie es erneut."
+                : "Es wurden keine Sonden ermittelt. Bitte klicken Sie auf 'Berechnen' und versuchen Sie es erneut.";
+        }
+
         // format: "pdf" oder "png"
         function zeigeExportDialog(format) {
-            if (geothermalPointsLayer.getLayers().length === 0) {
-                showErrorDialog("Es wurden keine Sonden ermittelt. Bitte klicken Sie auf 'Berechnen' und versuchen Sie es erneut.");
-                return;
-            }
+            if (!hatErgebnis()) { showErrorDialog(keinErgebnisText()); return; }
             document.querySelectorAll("dialog.app-dialog").forEach((d) => d.close());
             const dialog = document.createElement("dialog");
             dialog.className = "app-dialog p-0 bg-white rounded-lg shadow-xl w-11/12 max-w-md border border-zinc-200";
@@ -3875,7 +4688,7 @@
                             class="w-full px-3 py-2 bg-zinc-50 border border-zinc-200 rounded focus:bg-white focus:border-zinc-400 focus:outline-none text-sm">
                         <p class="text-xs text-zinc-500">Erscheint im Export. Ohne Eingabe entfällt die Zeile.</p>
                     </div>
-                    <label class="flex items-start gap-3 cursor-pointer">
+                    <label class="${istKollektor() ? "hidden" : "flex"} items-start gap-3 cursor-pointer">
                         <input id="exportRegeneration" type="checkbox" class="mt-0.5 w-4 h-4 accent-zinc-900">
                         <span>
                             <span class="block font-medium text-zinc-700">Vergleich Regeneration einbeziehen</span>
@@ -4018,6 +4831,41 @@
             };
         }
 
+        // Kennzahlen, Annahmen und Hinweise für das PNG im Kollektormodus.
+        function kollektorExportInhalt() {
+            const z = kollektorZustand || { anzahl: 0, kontrolle: 0 };
+            const p = kollektorParameter();
+            const zone = kollektorZone(p.zone);
+            const schema = KOLLEKTOR_SCHEMATA[p.schema] || KOLLEKTOR_SCHEMATA[KOLLEKTOR_STANDARD.schema];
+            const t = kollektorStandortTexte();
+            return {
+                hero: [
+                    { label: 'Stränge', v: [z.anzahl.toLocaleString('de-DE'), z.anzahl === 1 ? 'Strang' : 'Stränge'],
+                        sub: `${(z.anzahl * KOLLEKTOR.module).toLocaleString('de-DE')} Module, ${schema.text}` },
+                    { label: 'Spezifische Entzugsleistung', v: exportValue('kollektorSpez'), key: true },
+                    { label: 'Entzugsleistung', v: exportValue('kollektorEntzug'), sub: 'gesamtes Kollektorfeld' },
+                    { label: 'Heizleistung', v: exportValue('kollektorHeiz'), sub: `bei JAZ ${KOLLEKTOR.jaz}` },
+                ],
+                minor: [
+                    { label: 'Jährlicher Wärmeentzug', v: exportValue('kollektorJahresentzug') },
+                    { label: 'Jährliche Heizwärme', v: exportValue('kollektorHeizwaerme') },
+                    { label: 'Nutzbare Fläche', v: exportValue('nutzbareFlaeche'), sub: `Kontrolle ÷ 7 m²: ${z.kontrolle.toLocaleString('de-DE')} Stränge` },
+                    { label: 'Grundwasserflurabstand', v: /\d/.test(t.flur) && !/Abfrage/.test(t.flur) ? [t.flur, 'm'] : ['–', ''],
+                        sub: `Wasserschutzgebiet: ${t.wsg}` },
+                ],
+                chips: [
+                    ['Klimazone', `${zone.nr} – ${zone.ort}`],
+                    ['Bodenart', KOLLEKTOR_BODENARTEN[p.boden] || KOLLEKTOR_BODENARTEN[0]],
+                    ['Volllaststunden', exportNumber('volllaststunden') + ' h/a'],
+                    ['Reihenabstand', KOLLEKTOR.reihenAbstand.toLocaleString('de-DE') + ' m'],
+                    ['Abstand Gebäude', exportNumber('gebäudeAbstand') + ' m'],
+                    ['Abstand Bäume', exportNumber('bäumeAbstand') + ' m' + (kronenAn() ? ' (Krone)' : '')],
+                ],
+                standortHinweise: t.hinweise,
+                fuss: KOLLEKTOR_HANDBUCH_TEXT,
+            };
+        }
+
         function buildExportCanvas(map_, opt) {
             const W = 1200, SC = 2, PAD = 28;
             const INK = '#18181b', INK2 = '#52525b', INK3 = '#71717a', LINE = '#d4d4d8', BG = '#f4f4f5';
@@ -4026,12 +4874,14 @@
             const font = (weight, size) => `${weight} ${size}px ${EXPORT_FONT}`;
 
             // ---- Inhalte
+            const kollektor = istKollektor();
+            const inhalt = kollektor ? kollektorExportInhalt() : null;
             const anzahl = exportValue('sondenAnzahl')[0];
             const tiefe = exportNumber('sondenTiefe');
             const copValue = leseZahl('copWärmepumpe');
             const cop = Number.isFinite(copValue) ? copValue.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) : '-';
             const regeneration = getParameterValues().regeneration;
-            const hero = [
+            const hero = kollektor ? inhalt.hero : [
                 { label: 'Sondenanzahl', v: [anzahl, anzahl === '1' ? 'Sonde' : 'Sonden'], sub: `je ${tiefe} m tief` + (tiefeModus === 'auto' && typeof tiefeAuto === 'number' ? ' (maximal)' : '') },
                 {
                     label: 'Regeneration',
@@ -4041,13 +4891,13 @@
                 { label: 'Spezifische Entzugsleistung', v: exportValue('spezEntzugsleistung'), key: true },
                 { label: 'Entzugsleistung', v: exportValue('gesamteEntzugsleistung'), sub: 'gesamtes Sondenfeld' },
             ];
-            const minor = [
+            const minor = kollektor ? inhalt.minor : [
                 { label: 'Heizleistung der Wärmepumpe', v: exportValue('heizleistung'), sub: `bei COP ${cop}` },
                 { label: 'Jährlicher Wärmeentzug', v: exportValue('jaehrlicherWaermeentzug') },
                 { label: 'Jährliche Heizwärme', v: exportValue('jaehrlicheHeizwaerme') },
                 { label: 'Nutzbare Fläche', v: exportValue('nutzbareFlaeche'), sub: 'für Sonden verfügbar' },
             ];
-            const chips = [
+            const chips = kollektor ? inhalt.chips : [
                 ['Wärmeleitfähigkeit', exportNumber('lambdaBoden') + ' W/(m·K)'],
                 ['Volllaststunden', exportNumber('volllaststunden') + ' h/a'],
                 ['Auslegungszeitraum', document.getElementById('auslegungszeitraum').selectedOptions[0].text],
@@ -4056,9 +4906,10 @@
                 ['Abstand Bäume', exportNumber('bäumeAbstand') + ' m' + (kronenAn() ? ' (Krone)' : '')],
             ];
             const eingabeHinweisBox = document.getElementById('eingabeHinweis');
-            const warnTexts = eingabeHinweisBox.classList.contains('hidden') ? []
-                : Array.from(eingabeHinweisBox.children).map((p) => p.textContent.trim()).filter(Boolean);
-            const auflagen = exportAuflagen ? `Auflagen laut Energieatlas Berlin: ${exportAuflagen}.` : '';
+            const warnTexts = (eingabeHinweisBox.classList.contains('hidden') ? []
+                : Array.from(eingabeHinweisBox.children).map((p) => p.textContent.trim()).filter(Boolean))
+                .concat(kollektor ? inhalt.standortHinweise : []);
+            const auflagen = kollektor ? inhalt.fuss : (exportAuflagen ? `Auflagen laut Energieatlas Berlin: ${exportAuflagen}.` : '');
 
             // ---- Maße vorab ermitteln (Messen mit Zwischen-Canvas)
             const mctx = document.createElement('canvas').getContext('2d');
@@ -4068,7 +4919,7 @@
             mctx.font = font(400, 11);
             const noteLines = [];
             // Reihenfolge: Kühlgrenzen (Vergleich), Hinweise zu den Eingaben, Auflagen - ohne Leerzeile
-            const sz = opt.regenerationsvergleich ? exportSzenarien(false) : null;
+            const sz = !kollektor && opt.regenerationsvergleich ? exportSzenarien(false) : null;
             if (sz) exportWrap(mctx, sz.fussnote, W - 2 * PAD).forEach((l) => noteLines.push({ t: l, c: INK3 }));
             warnTexts.forEach((t) => exportWrap(mctx, t, W - 2 * PAD).forEach((l) => noteLines.push({ t: l, c: '#92400e' })));
             if (auflagen) exportWrap(mctx, auflagen, W - 2 * PAD).forEach((l) => noteLines.push({ t: l, c: INK3 }));
@@ -4141,7 +4992,7 @@
 
             // Titel: flaches Schild mit Akzentstrich; mit Projektname eine zweite Zeile
             ctx.font = font(700, 17); exportSpacing(ctx, -0.17);
-            const title = 'Erdwärmesonden-Potenzial';
+            const title = kollektor ? 'Grabenkollektor-Potenzial' : 'Erdwärmesonden-Potenzial';
             const tw = ctx.measureText(title).width;
             exportSpacing(ctx, 0);
             const projektZeile = opt.projektname ? exportKuerzen(ctx, 'Projekt: ' + opt.projektname, W - 120, font(500, 13.5)) : '';
@@ -4286,10 +5137,7 @@
         }
 
         async function exportResultsToPNG(opt) {
-            if (geothermalPointsLayer.getLayers().length === 0) {
-                showErrorDialog("Es wurden keine Sonden ermittelt. Bitte klicken Sie auf 'Berechnen' und versuchen Sie es erneut.");
-                return;
-            }
+            if (!hatErgebnis()) { showErrorDialog(keinErgebnisText()); return; }
             const button = document.getElementById("pngButton");
             button.disabled = true;
             try {
@@ -4302,7 +5150,7 @@
                     canvas.toBlob((b) => b ? resolve(b) : reject(new Error("Bild konnte nicht erzeugt werden")), "image/png"));
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a");
-                a.href = url; a.download = "GeoCheck-Ergebnis.png";
+                a.href = url; a.download = istKollektor() ? "GeoCheck-Grabenkollektor.png" : "GeoCheck-Ergebnis.png";
                 document.body.appendChild(a); a.click(); a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 10000);
                 if (!mapShot.img) {
@@ -4372,6 +5220,9 @@
             }
             // Entferne alle Layer
             if (geothermalPointsLayer) geothermalPointsLayer.clearLayers();
+            if (kollektorLayer) kollektorLayer.clearLayers();
+            kollektorZustand = null;
+            kollektorStandort = null;
             if (buildingLayer) buildingLayer.clearLayers();
             if (treeLayer) treeLayer.clearLayers();
             if (restrictionsLayer) restrictionsLayer.clearLayers();
@@ -4393,22 +5244,29 @@
             // Setze die Ergebnisse zurück
             exportAuflagen = '';
             setzeErgebnisseLeer();
-
-            potenzialZustand = null;
-            const potenzialElement = document.getElementById("geothermischesPotenzial");
-            potenzialElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Potenzial</span> -`;
-            potenzialElement.className = "text-xs leading-relaxed text-zinc-500";
-
-            const wlfElement = document.getElementById("wärmeleitfähigkeit");
-            if (wlfElement) {
-                wlfElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span> -`;
-            }
-
-            const rupeltonElement = document.getElementById("tiefenrestriktion");
-            if (rupeltonElement) {
-                rupeltonElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Zulässige Bohrtiefe [m]</span> -`;
-            }
+            setzeStandortLeer();
             setzeAutoTiefe(undefined);
+        }
+
+        // Standortangaben unter den Ergebnissen leeren (beide Verfahren).
+        function setzeStandortLeer() {
+            potenzialZustand = null;
+            const kopf = (titel) => `<span class="font-semibold text-zinc-700 block mb-0.5">${titel}</span> -`;
+            const leer = (id, titel) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.innerHTML = kopf(titel);
+                el.classList.remove('text-green-600', 'text-red-600', 'text-orange-600', 'text-amber-700');
+                el.classList.add('text-zinc-500');
+            };
+            leer("geothermischesPotenzial", "Potenzial");
+            leer("wärmeleitfähigkeit", "Wärmeleitfähigkeit bis 100 m [W/(m·K)]");
+            leer("tiefenrestriktion", "Zulässige Bohrtiefe [m]");
+            leer("kollektorWsg", "Wasserschutzgebiet");
+            leer("kollektorFlurabstand", "Grundwasserflurabstand [m]");
+            const box = document.getElementById("kollektorStandortHinweis");
+            box.replaceChildren();
+            box.classList.add("hidden");
         }
 
         //Export-Funktion als GeoGjson
@@ -4438,11 +5296,20 @@
             const customTreesData = layerGroupToGeoJSON(customTreesLayer);
             const geothermalPointsData = layerGroupToGeoJSON(geothermalPointsLayer);
             const allLayersData = {
+                verfahren: verfahren,
                 drawnItems: drawnItemsData,
                 restrictionsLayer: restrictionsData,
                 customTreesLayer: customTreesData,
                 geothermalPointsLayer: geothermalPointsData,
             };
+            if (istKollektor()) {
+                // Stränge als Linien; dazu die Eingaben und Kennzahlen, damit der Import das Ergebnis wieder anzeigt.
+                allLayersData.kollektorLayer = layerGroupToGeoJSON(kollektorLayer);
+                const kp = kollektorParameter();
+                allLayersData.kollektor = Object.assign({ zone: kp.zone, boden: kp.boden, schema: kp.schema },
+                    kollektorZustand ? { anzahl: kollektorZustand.anzahl, kontrolle: kollektorZustand.kontrolle,
+                        flaeche: Math.round(kollektorZustand.flaeche * 10) / 10 } : {});
+            }
             const jsonData = JSON.stringify(allLayersData, null, 2);
             // Generischer MIME-Typ, damit mobile Browser (z. B. Chrome auf Android) keine ".json"-Endung anhängen
             const blob = new Blob([jsonData], { type: 'application/octet-stream' });
@@ -4457,7 +5324,9 @@
             const numberOfBoreholes = geothermalPointsLayer.getLayers().length;
             const sondentiefe = document.getElementById('sondenTiefe').value;
             const sondenabstand = document.getElementById('sondenAbstand').value;
-            const filename = `${year}${month}${day}_Geo-Check-${numberOfBoreholes}x${sondentiefe}_${sondenabstand}.geojson`;
+            const filename = istKollektor()
+                ? `${year}${month}${day}_Geo-Check-Kollektor-${kollektorZustand ? kollektorZustand.anzahl : 0}Straenge.geojson`
+                : `${year}${month}${day}_Geo-Check-${numberOfBoreholes}x${sondentiefe}_${sondenabstand}.geojson`;
 
             downloadLink.download = filename;
             document.body.appendChild(downloadLink);
@@ -4491,7 +5360,7 @@
                     }
                     // Only files written by "Export" (Geo-Check light) are understood. Check before
                     // clearing anything, so a wrong file leaves the current drawing untouched.
-                    const IMPORT_KEYS = ['drawnItems', 'restrictionsLayer', 'customTreesLayer', 'geothermalPointsLayer'];
+                    const IMPORT_KEYS = ['drawnItems', 'restrictionsLayer', 'customTreesLayer', 'geothermalPointsLayer', 'kollektorLayer'];
                     const hasFeatures = key => data && data[key] && Array.isArray(data[key].features);
                     if (!IMPORT_KEYS.some(hasFeatures)) {
                         const grund = data && data.type === 'FeatureCollection'
@@ -4501,10 +5370,16 @@
                         return;
                     }
                     if (!IMPORT_KEYS.some(key => hasFeatures(key) && data[key].features.length > 0)) {
-                        showErrorDialog(IMPORT_FORMAT_FEHLER('Die Datei enthält keine Flächen, Bäume oder Sonden.'));
+                        showErrorDialog(IMPORT_FORMAT_FEHLER('Die Datei enthält keine Flächen, Bäume, Sonden oder Kollektorstränge.'));
                         return;
                     }
                     addDebugLog("GeoJSON importiert. Verarbeite Daten...");
+
+                    // Verfahren aus der Datei; ältere Dateien ohne Angabe mit Sonden sind Sondendateien.
+                    const mitSonden = hasFeatures('geothermalPointsLayer') && data.geothermalPointsLayer.features.length > 0;
+                    const dateiVerfahren = data.verfahren === 'kollektor' || data.verfahren === 'sonden' ? data.verfahren
+                        : (mitSonden ? 'sonden' : null);
+                    if (dateiVerfahren) setzeVerfahren(dateiVerfahren, false);
 
                     // Clear existing layers
                     drawnItems.clearLayers();
@@ -4512,6 +5387,9 @@
                     customTreesLayer.clearLayers();
                     editableFeatures.clearLayers();
                     geothermalPointsLayer.clearLayers();
+                    kollektorLayer.clearLayers();
+                    kollektorZustand = null;
+                    kollektorStandort = null;
                     adjustedPolygonLayer.clearLayers();
                     bufferLayer.clearLayers();
 
@@ -4574,6 +5452,30 @@
                                 zeigeTiefe();
                                 addDebugLog(`Sondentiefe auf ${firstProbe.properties.depth}m aktualisiert.`);
                             }
+                        }
+                    }
+
+                    // Kollektorstränge und Eingaben (Klimazone, Bodenart, Verlegeschema)
+                    if (istKollektor()) {
+                        const k = data.kollektor || {};
+                        const waehle = (id, wert) => {
+                            const el = document.getElementById(id);
+                            if (Number.isFinite(wert) && Array.from(el.options).some(o => o.value === String(wert))) el.value = String(wert);
+                        };
+                        waehle('klimazone', k.zone);
+                        waehle('bodenart', k.boden);
+                        waehle('verlegeschema', k.schema);
+                        if (hasFeatures('kollektorLayer')) {
+                            L.geoJSON(data.kollektorLayer, { style: () => KOLLEKTOR_LINIE, onEachFeature: (f, layer) => layer.addTo(kollektorLayer) });
+                            addDebugLog(`${data.kollektorLayer.features.length} Kollektorstränge importiert.`);
+                        }
+                        const anzahl = Number.isFinite(k.anzahl) ? k.anzahl : kollektorLayer.getLayers().length;
+                        if (kollektorLayer.getLayers().length > 0) {
+                            const flaeche = Number.isFinite(k.flaeche) ? k.flaeche : 0;
+                            kollektorZustand = { anzahl, flaeche, schema: kollektorParameter().schema,
+                                kontrolle: Number.isFinite(k.kontrolle) ? k.kontrolle : kollektorKontrolle(flaeche) };
+                            if (flaeche > 0) document.querySelector('#nutzbareFlaeche .font-mono').textContent =
+                                `${flaeche.toLocaleString('de-DE', { maximumFractionDigits: 0 })} m²`;
                         }
                     }
 
@@ -4652,12 +5554,26 @@
             const input = document.getElementById(fieldId);
             input.addEventListener(fieldId === 'kronenNutzen' ? 'click' : 'input', () => {
                 // Only once there is a field that can be out of date.
-                if (geothermalPointsLayer && geothermalPointsLayer.getLayers().length > 0) markiereVeraltet(true);
+                if (hatErgebnis()) markiereVeraltet(true);
             });
         });
 
+        // Grabenkollektor: Auswahllisten füllen, Umschalter und Eingaben verbinden.
+        (function kollektorEinrichten() {
+            const zone = document.getElementById('klimazone');
+            KOLLEKTOR_ZONEN.forEach(z => zone.add(new Option(`${z.nr} – ${z.ort} (${z.region})`, String(z.nr), false, z.nr === KOLLEKTOR_STANDARD.zone)));
+            const boden = document.getElementById('bodenart');
+            KOLLEKTOR_BODENARTEN.forEach((b, i) => boden.add(new Option(b, String(i), false, i === KOLLEKTOR_STANDARD.boden)));
+            document.querySelectorAll('#verfahrenWahl [data-verfahren]').forEach(b =>
+                b.addEventListener('click', () => setzeVerfahren(b.dataset.verfahren)));
+            ['klimazone', 'bodenart'].forEach(id => document.getElementById(id).addEventListener('input', updateResultsWithoutColorReset));
+            // Ein anderes Verlegeschema ändert die Anordnung: Ergebnis veraltet.
+            document.getElementById('verlegeschema').addEventListener('input', () => { if (hatErgebnis()) markiereVeraltet(true); });
+        })();
+
         // Funktion zum Aktualisieren der Ergebnisse ohne Farbänderung
         function updateResultsWithoutColorReset() {
+            if (istKollektor()) { updateKollektorErgebnisse(); return; }
             const params = getParameterValues();
             const anzahlSonden = geothermalPointsLayer.getLayers().length;
             const spezEntzugsleistung = spezifischeEntzugsleistung(params.lambdaBoden, anzahlSonden, params.sondenAbstand, params.sondenTiefe, params.volllaststunden, params.auslegungsJahre, params.regeneration); // W/m
