@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>GeoCollect-Referenzen: Feldgröße und Abschlag</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --surface-1: #ffffff; --page: #f9f9f9;
+    --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2;
+    --s1: #257de0; --s2: #f47230; --s3: #00b894;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --surface-1: #191919; --page: #0b0b0b;
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747;
+      --s1: #338ced; --s2: #e76624; --s3: #00a888;
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919; --page: #0b0b0b;
+    --text-primary: #efefef; --text-secondary: #9c9c9c;
+    --grid: #303030; --axis: #474747;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888;
+  }
+  body { margin: 0; background: var(--page, #f9f9f9); }
+  .viz-root { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--text-primary);
+    background: var(--page); padding: 24px; max-width: 980px; margin: 0 auto; }
+  .card { background: var(--surface-1); border-radius: 12px; padding: 20px 22px 16px;
+    box-shadow: 0 0 0 1px rgba(11,11,11,0.08); }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: var(--text-secondary); margin: 0 0 14px; line-height: 1.45; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: inherit; }
+  .tick { font-size: 11px; fill: var(--text-secondary); font-variant-numeric: tabular-nums; }
+  .axtitle { font-size: 12px; fill: var(--text-secondary); }
+  .lbl { font-size: 11px; fill: var(--text-primary); }
+  .lbl2 { font-size: 10.5px; fill: var(--text-secondary); }
+  .tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+    border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; max-width: 280px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.18), 0 0 0 1px rgba(11,11,11,0.08); opacity: 0; transition: opacity .08s; }
+  .tip b { font-weight: 600; }
+  .note { font-size: 12px; color: var(--text-secondary); margin: 10px 0 0; line-height: 1.5; }
+  details { margin-top: 12px; font-size: 12.5px; }
+  summary { cursor: pointer; color: var(--text-secondary); }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; font-size: 12px; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--grid); }
+  td.n { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+  <div class="card">
+    <h1>Je größer das Kollektorfeld, desto weniger Leistung je Strang</h1>
+    <p class="sub">GeoCollect-Referenzen: Leistung bzw. Jahresarbeit je Strang im Verhältnis zum Werkzeugwert
+      (Potsdam, Sand: 0,94 kW Entzug, 1,17 kW Heizleistung, 1,66 MWh/a Entzug je Strang = 100 %).
+      Hohle Symbole: Planung oder Sonderfall.</p>
+    <div class="legend" id="legend"></div>
+    <svg id="chart" viewBox="0 0 920 470" role="img" aria-label="Streudiagramm: Anzahl Stränge gegen Anteil am Werkzeugwert"></svg>
+    <p class="note">Winsen Jahresarbeit (300 Stränge, ca. 100 MWh/a = 20 %) ist nicht eingezeichnet: das Baugebiet war
+      vermutlich noch nicht voll bezogen. Quellen: GeoCollect-Referenzblätter 2025, GeoCollect-Präsentationen
+      (Chemnitzer Energiedialog, Geotherm Offenburg, Forum Wärmepumpe), BWP-Referenz Winsen, Consulting Janssen,
+      stadt+werk, Umweltbundesamt.</p>
+    <details>
+      <summary>Tabelle</summary>
+      <table id="tabelle"><thead><tr><th>Projekt</th><th>Stränge</th><th>Ebenen</th><th>Angabe</th><th>je Strang</th><th>Anteil</th></tr></thead><tbody></tbody></table>
+    </details>
+  </div>
+  <div class="tip" id="tip"></div>
+</div>
+<script>
+const DATA = [
+  { p: 'Hotel Hamburg', n: 37, e: 1, a: 95, art: 'leistung', angabe: '33 kW Entzug', je: '0,89 kW Entzug', lab: 'r' },
+  { p: 'Fitnessstudio Spelle', n: 40, e: 1, a: 85, art: 'leistung', angabe: '40 kW Heizleistung', je: '1,00 kW Heizleistung', lab: 'r' },
+  { p: 'Kita Bruchsal', n: 60, e: 2, a: 77, art: 'leistung', angabe: '54 kW Heizleistung', je: '0,90 kW Heizleistung', lab: 'r' },
+  { p: 'MFH Lüneburg (mit Energiezäunen)', n: 140, e: 1, a: 86, art: 'leistung', hohl: true, angabe: '2 × 70 kW Heizleistung, zusätzlich 2 × 40 kW Energiezäune', je: '1,00 kW Heizleistung', lab: 't' },
+  { p: 'Feuerwache Hamburg', n: 150, e: 2, a: 86, art: 'leistung', angabe: '150 kW Heizleistung', je: '1,00 kW Heizleistung', lab: 'r' },
+  { p: 'Altbausanierung', n: 180, e: 2, a: 71, art: 'leistung', angabe: '150 kW Heizlast', je: '0,83 kW Heizleistung', lab: 'r' },
+  { p: 'Winsen/Luhe', n: 300, e: 1, a: 53, art: 'leistung', angabe: '150 kW Entzug (180 kW Heizleistung = 51 %)', je: '0,50 kW Entzug', lab: 'b' },
+  { p: 'Netz 408 Stränge (Art unklar)', n: 408, e: null, a: 87, von: 78, bis: 97, art: 'unklar', angabe: '370 kW, Entzug oder Heizleistung unklar', je: '0,91 kW', lab: 'r' },
+  { p: 'Salzgitter-Tiede', n: 500, e: 2, a: 62, art: 'leistung', angabe: '360 kW Heizleistung', je: '0,72 kW Heizleistung', lab: 'r' },
+  { p: 'Berlin Maikäferpfad', n: 880, e: 1, a: 58, art: 'leistung', angabe: '477 kW Entzug', je: '0,54 kW Entzug', lab: 'l' },
+  { p: 'Berlin Maikäferpfad', n: 880, e: 1, a: 65, art: 'arbeit', angabe: '954,8 MWh/a Entzug', je: '1,09 MWh/a', lab: 'r' },
+  { p: 'Sportplatz-Beispiel (Planung)', n: 1710, e: 2, a: 60, art: 'leistung', hohl: true, angabe: '1,2 MW Wärmepumpenleistung', je: '0,70 kW Heizleistung', lab: 'b' },
+  { p: 'Sportplatz-Beispiel (Planung)', n: 1710, e: 2, a: 70, art: 'arbeit', hohl: true, angabe: 'knapp 2.000 MWh/a Entzug', je: '1,17 MWh/a', lab: 'r' },
+  { p: 'Chemnitz 34 ha, mit PVT (Planung)', n: 4833, e: null, a: 62, art: 'arbeit', hohl: true, angabe: '5.000 MWh/a Entzug', je: '1,03 MWh/a', lab: 'l' },
+];
+const SERIEN = {
+  l1: { name: 'Leistung, 1 Ebene', farbe: 'var(--s1)', form: 'kreis' },
+  l2: { name: 'Leistung, 2 Ebenen', farbe: 'var(--s2)', form: 'quadrat' },
+  ar: { name: 'Jahresarbeit', farbe: 'var(--s3)', form: 'dreieck' },
+};
+const serie = d => d.art === 'arbeit' ? 'ar' : (d.e === 2 ? 'l2' : 'l1');
+const faktor = n => n <= 50 ? 90 : n >= 300 ? 60 : 90 - 30 * Math.log(n / 50) / Math.log(6);
+
+const W = 920, H = 470, M = { l: 56, r: 24, t: 12, b: 48 };
+const xmin = 30, xmax = 6000, ymin = 40, ymax = 100;
+const X = n => M.l + (Math.log10(n) - Math.log10(xmin)) / (Math.log10(xmax) - Math.log10(xmin)) * (W - M.l - M.r);
+const Y = a => M.t + (ymax - a) / (ymax - ymin) * (H - M.t - M.b);
+const NS = 'http://www.w3.org/2000/svg';
+const svg = document.getElementById('chart');
+const el = (tag, attrs, parent = svg, text) => { const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; parent.appendChild(e); return e; };
+
+// Raster und Achsen
+for (let a = 40; a <= 100; a += 10) {
+  el('line', { x1: M.l, x2: W - M.r, y1: Y(a), y2: Y(a), stroke: a === 40 ? 'var(--axis)' : 'var(--grid)', 'stroke-width': 1 });
+  el('text', { x: M.l - 8, y: Y(a) + 4, 'text-anchor': 'end', class: 'tick' }, svg, a + ' %');
+}
+[30, 50, 100, 200, 300, 500, 1000, 2000, 5000].forEach(n => {
+  el('line', { x1: X(n), x2: X(n), y1: M.t, y2: H - M.b, stroke: 'var(--grid)', 'stroke-width': 1 });
+  el('text', { x: X(n), y: H - M.b + 18, 'text-anchor': 'middle', class: 'tick' }, svg, n.toLocaleString('de-DE'));
+});
+el('text', { x: (M.l + W - M.r) / 2, y: H - 8, 'text-anchor': 'middle', class: 'axtitle' }, svg, 'Anzahl Stränge (logarithmisch)');
+el('text', { x: 14, y: (M.t + H - M.b) / 2, 'text-anchor': 'middle', class: 'axtitle', transform: `rotate(-90 14 ${(M.t + H - M.b) / 2})` }, svg, 'Anteil am Werkzeugwert');
+
+// 100-%-Linie und Vorschlag
+el('line', { x1: M.l, x2: W - M.r, y1: Y(100), y2: Y(100), stroke: 'var(--axis)', 'stroke-width': 1 });
+const pts = []; for (let i = 0; i <= 200; i++) { const n = xmin * Math.pow(xmax / xmin, i / 200); pts.push(`${X(n).toFixed(1)},${Y(faktor(n)).toFixed(1)}`); }
+el('polyline', { points: pts.join(' '), fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+el('text', { x: X(31), y: Y(90) - 8, 'text-anchor': 'start', class: 'lbl2' }, svg, 'Vorschlag Abschlag');
+
+// Marker
+const marker = (d, x, y, farbe, hohl) => {
+  const f = hohl ? 'var(--surface-1)' : farbe, s = farbe, sw = 2;
+  const form = SERIEN[serie(d)].form;
+  if (form === 'kreis') return el('circle', { cx: x, cy: y, r: 6, fill: f, stroke: hohl ? s : 'var(--surface-1)', 'stroke-width': sw });
+  if (form === 'quadrat') return el('rect', { x: x - 5.5, y: y - 5.5, width: 11, height: 11, rx: 2, fill: f, stroke: hohl ? s : 'var(--surface-1)', 'stroke-width': sw });
+  return el('path', { d: `M${x},${y - 7} L${x + 7},${y + 5} L${x - 7},${y + 5} Z`, fill: f, stroke: hohl ? s : 'var(--surface-1)', 'stroke-width': sw, 'stroke-linejoin': 'round' });
+};
+const tip = document.getElementById('tip');
+const zeigeTip = (d, ev) => {
+  tip.innerHTML = `<b>${d.p}</b><br>${d.n.toLocaleString('de-DE')} Stränge${d.e ? ', ' + d.e + (d.e === 1 ? ' Ebene' : ' Ebenen') : ''}<br>` +
+    `${d.angabe}<br>je Strang: ${d.je}<br>Anteil: <b>${d.von ? d.von + '–' + d.bis : d.a} %</b> · Vorschlag: ${Math.round(faktor(d.n))} %`;
+  tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  let left = ev.clientX + 14, top = ev.clientY + 14;
+  if (left + r.width > innerWidth - 8) left = ev.clientX - r.width - 14;
+  if (top + r.height > innerHeight - 8) top = ev.clientY - r.height - 14;
+  tip.style.left = left + 'px'; tip.style.top = top + 'px';
+};
+DATA.forEach(d => {
+  const x = X(d.n), y = Y(d.a);
+  const g = el('g', { tabindex: 0 });
+  if (d.art === 'unklar') {
+    el('line', { x1: x, x2: x, y1: Y(d.von), y2: Y(d.bis), stroke: 'var(--text-secondary)', 'stroke-width': 2, 'stroke-linecap': 'round' }, g);
+    el('circle', { cx: x, cy: y, r: 6, fill: 'var(--surface-1)', stroke: 'var(--text-secondary)', 'stroke-width': 2 }, g);
+  } else {
+    const m = marker(d, x, y, SERIEN[serie(d)].farbe, d.hohl); g.appendChild(m);
+  }
+  el('circle', { cx: x, cy: y, r: 14, fill: 'transparent' }, g);
+  const lx = d.lab === 'r' ? x + 11 : d.lab === 'l' ? x - 11 : x, ly = d.lab === 'b' ? y + 20 : d.lab === 't' ? y - 12 : y + 4;
+  el('text', { x: lx, y: ly, 'text-anchor': d.lab === 'r' ? 'start' : d.lab === 'l' ? 'end' : 'middle', class: 'lbl' }, svg, d.p);
+  g.addEventListener('mousemove', ev => zeigeTip(d, ev));
+  g.addEventListener('mouseleave', () => tip.style.opacity = 0);
+  g.addEventListener('focus', () => { const b = g.getBoundingClientRect(); zeigeTip(d, { clientX: b.right, clientY: b.top }); });
+  g.addEventListener('blur', () => tip.style.opacity = 0);
+});
+
+// Legende
+const leg = document.getElementById('legend');
+const sym = (form, farbe, hohl) => {
+  const f = hohl ? 'transparent' : farbe;
+  const inner = form === 'kreis' ? `<circle cx="7" cy="7" r="5" fill="${f}" stroke="${farbe}" stroke-width="${hohl ? 2 : 0}"/>`
+    : form === 'quadrat' ? `<rect x="2.5" y="2.5" width="9" height="9" rx="2" fill="${f}" stroke="${farbe}" stroke-width="${hohl ? 2 : 0}"/>`
+    : form === 'dreieck' ? `<path d="M7,1.5 L12.5,11.5 L1.5,11.5 Z" fill="${f}" stroke="${farbe}" stroke-width="${hohl ? 2 : 0}" stroke-linejoin="round"/>`
+    : form === 'strich' ? `<line x1="0" x2="14" y1="7" y2="7" stroke="${farbe}" stroke-width="2" stroke-dasharray="4 3"/>`
+    : `<line x1="7" x2="7" y1="1" y2="13" stroke="${farbe}" stroke-width="2"/><circle cx="7" cy="7" r="4" fill="var(--surface-1)" stroke="${farbe}" stroke-width="2"/>`;
+  return `<svg width="14" height="14" viewBox="0 0 14 14" style="display:inline;width:14px">${inner}</svg>`;
+};
+leg.innerHTML = Object.values(SERIEN).map(s => `<span>${sym(s.form, s.farbe)}${s.name}</span>`).join('') +
+  `<span>${sym('unklar', 'var(--text-secondary)')}Art unklar (Spanne)</span>` +
+  `<span>${sym('strich', 'var(--text-secondary)')}Vorschlag: 90 % bis 50 Stränge, 60 % ab 300</span>`;
+
+// Tabelle
+const tb = document.querySelector('#tabelle tbody');
+DATA.forEach(d => { const tr = document.createElement('tr');
+  [d.p + (d.art === 'arbeit' ? ' (Jahresarbeit)' : ''), d.n.toLocaleString('de-DE'), d.e || '–', d.angabe, d.je, (d.von ? d.von + '–' + d.bis : d.a) + ' %']
+    .forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i === 1 || i === 5) td.className = 'n'; tr.appendChild(td); });
+  tb.appendChild(tr); });
+</script>
+</body>
+</html>
