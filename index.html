@@ -1,7 +1,7 @@
 <!--
 	=======================================================
 	Projektname   : Geo-Check light
-	Version       : v3.6.0
+	Version       : v3.6.1
 	Erstellungsdatum : 26.09.2026
 	Autor	      : Alejandro Fanegas
 	Lizenz        : MIT-Lizenz
@@ -501,7 +501,7 @@
             </div>
             <div
                 class="shrink-0 text-xs text-zinc-500 font-medium tracking-wide uppercase bg-zinc-50 px-2 py-1 rounded border border-zinc-100">
-                v3.6.0
+                v3.6.1
                 <button type="button" onclick="showChangelog()"
                     class="ml-2 underline hover:text-zinc-700 transition-colors uppercase">Changelog</button>
             </div>
@@ -616,6 +616,25 @@
                         <span class="text-sm text-zinc-600 font-medium">JAZ Wärmepumpe</span>
                         <span class="w-20 text-right text-sm px-2 py-1.5 text-zinc-500 font-mono">5</span>
                     </div>
+                    <div class="flex items-center justify-between group verfahren-aus" data-nur="kollektor">
+                        <div class="flex items-center gap-1 pr-4">
+                            <label for="kollektorAbschlag" class="text-sm text-zinc-600 font-medium"
+                                title="Faktor auf Entzugsleistung, Heizleistung und Jahreswerte. Auto: nach Feldgröße aus ausgeführten GeoCollect-Projekten (bis 50 Stränge 1,00, ab 300 Strängen 0,60). Eigene Werte von 0,1 bis 1.">Abschlagsfaktor</label>
+                            <button type="button" onclick="zeigeAbschlagInfo()" aria-label="Erläuterung zum Abschlagsfaktor"
+                                title="Erläuterung und Referenzprojekte"
+                                class="inline-flex text-zinc-400 hover:text-zinc-700 focus:text-zinc-700 focus:outline-none transition-colors">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                                    <circle cx="12" cy="12" r="10"></circle><path d="M12 17v-6"></path><circle cx="12" cy="8" r="0.6" fill="currentColor"></circle></svg></button>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="abschlagAutoBtn" onclick="schalteAbschlagAuto()" aria-pressed="true"
+                                class="px-2 py-0.5 text-xs rounded border bg-zinc-800 text-white border-zinc-800"
+                                title="Abschlagsfaktor wird nach der Berechnung aus der Strangzahl ermittelt.">auto</button>
+                            <input type="text" inputmode="decimal" autocomplete="off" id="kollektorAbschlag" value="" placeholder="auto"
+                                class="w-20 text-right text-sm px-2 py-1.5 bg-zinc-50 border border-zinc-200 rounded focus:bg-white focus:border-zinc-400 focus:outline-none transition-all font-mono text-zinc-800">
+                        </div>
+                    </div>
+                    <p id="meldung-kollektorAbschlag" role="status" data-nur="kollektor" class="verfahren-aus hidden text-xs leading-relaxed text-red-700 -mt-1"></p>
 
                     <div class="flex items-center justify-between group" data-nur="sonden">
                         <label for="sondenTiefe" class="text-sm text-zinc-600 font-medium">Sondentiefe <span
@@ -753,7 +772,7 @@
                     </div>
                     <div id="kollektorEntzug" data-nur="kollektor"
                         class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
-                        title="Stränge × 7 m² × spez. Entzugsleistung, höchstens so viel, wie die Jahresarbeit laut Tabelle bei den gewählten Volllaststunden hergibt.">
+                        title="Stränge × 7 m² × spez. Entzugsleistung, höchstens so viel, wie die Jahresarbeit laut Tabelle bei den gewählten Volllaststunden hergibt; mal Abschlagsfaktor.">
                         <span>Entzugsleistung</span>
                         <span class="font-mono text-zinc-900">– kW</span>
                     </div>
@@ -967,6 +986,13 @@
     <script type="text/markdown" id="changelog-md">
 # Changelog Geo-Check light
 
+## Version 3.6.1 (13.12.2026)
+
+- Grabenkollektor: neuer Abschlagsfaktor nach Feldgröße. Auf „auto“ (Standard) bis 50 Stränge 1,00 wie im Handbuch, ab 300 Strängen 0,60, dazwischen gleitend; eigene Werte von 0,1 bis 1 möglich.
+- Der Faktor mindert Entzugsleistung, Heizleistung und Jahreswerte, nicht die Strangzahl und den Volumenstrom.
+- Das Info-Symbol am Abschlagsfaktor erläutert ihn und listet die Referenzprojekte mit Werten und Quellen.
+- PDF, PNG und GeoJSON nennen den Faktor; der Import übernimmt ihn.
+
 ## Version 3.6.0 (12.12.2026)
 
 - Neues Verfahren „Grabenkollektor“ (GeoCollect) neben den Erdwärmesonden, umschaltbar über „Verfahren“. Die gezeichneten Flächen bleiben erhalten.
@@ -1059,7 +1085,7 @@
     </div>
     <div class="space-y-1">
         <h3 class="font-bold text-zinc-900 flex items-center gap-2">〰️ Grabenkollektor (GeoCollect)</h3>
-        <p class="text-sm text-zinc-600 leading-relaxed">Unter „Verfahren“ schalten Sie zwischen Erdwärmesonden und Grabenkollektor um; die gezeichneten Flächen bleiben erhalten, es wird jeweils nur das aktive Verfahren berechnet. Im Kollektormodus werden die Stränge (je 10 Module, 7 m²) geometrisch in der nutzbaren Fläche angeordnet: Reihenabstand 0,7 m, Verlegeschema „5 m, U-förmig“ (zwei Reihen à 5 m) oder „10 m, gerade“ (eine Reihe). Das Werkzeug probiert mehrere Richtungen und nimmt die mit den meisten Strängen. Zur Kontrolle wird zusätzlich die nutzbare Fläche ÷ 7 m² angezeigt; liegt die Anzahl deutlich darunter, ist die Fläche schmal oder verwinkelt. Die Entzugsleistung je m² und die Jahresarbeit stammen aus der Leistungstabelle des Herstellers (Planungs- und Installationshandbuch, Anlage 7.1) für die gewählte Klimazone (Standard: Potsdam) und Bodenart (Standard: Sand, typisch für Berlin). Gerechnet wird mit dem kleineren Wert aus Tabellenleistung und Jahresarbeit ÷ Volllaststunden; die Tabellenwerte entsprechen rund 1.770 Volllaststunden (Potsdam, Sand). Die Heizleistung folgt aus der festen Jahresarbeitszahl 5 (Entzugsleistung × 5/4), der Volumenstrom aus 300 l/h je Strang. Abstände: zu Gebäuden 1 m wie im Handbuch, zu Bäumen wie bei den Sonden. In Berlin werden zusätzlich Wasserschutzgebiete (Geoportal Berlin) und der Grundwasserflurabstand (Umweltatlas 2020, mittlerer Stand) abgefragt. Wasserschutzgebiete schließen die Fläche nicht aus; der Hinweis nennt, was das Handbuch dazu sagt (es entscheidet die Untere Wasserbehörde). Zum Flurabstand erscheinen die Hinweise des Handbuchs: unter 1,5 m Auslegung auf −6 °C (Kap. 2.3), unter 2,5 m kann der Abstand zwischen Kollektor-Unterkante (1,5 m) und höchstem Grundwasserstand unter 1 m liegen (Anlage 7.7), im Wasserschutzgebiet unter 3,5 m ggf. Bentonit-Sperrschicht (Kap. 4.7). Gefälle und Kosten werden nicht berücksichtigt.</p>
+        <p class="text-sm text-zinc-600 leading-relaxed">Unter „Verfahren“ schalten Sie zwischen Erdwärmesonden und Grabenkollektor um; die gezeichneten Flächen bleiben erhalten, es wird jeweils nur das aktive Verfahren berechnet. Im Kollektormodus werden die Stränge (je 10 Module, 7 m²) geometrisch in der nutzbaren Fläche angeordnet: Reihenabstand 0,7 m, Verlegeschema „5 m, U-förmig“ (zwei Reihen à 5 m) oder „10 m, gerade“ (eine Reihe). Das Werkzeug probiert mehrere Richtungen und nimmt die mit den meisten Strängen. Zur Kontrolle wird zusätzlich die nutzbare Fläche ÷ 7 m² angezeigt; liegt die Anzahl deutlich darunter, ist die Fläche schmal oder verwinkelt. Die Entzugsleistung je m² und die Jahresarbeit stammen aus der Leistungstabelle des Herstellers (Planungs- und Installationshandbuch, Anlage 7.1) für die gewählte Klimazone (Standard: Potsdam) und Bodenart (Standard: Sand, typisch für Berlin). Gerechnet wird mit dem kleineren Wert aus Tabellenleistung und Jahresarbeit ÷ Volllaststunden; die Tabellenwerte entsprechen rund 1.770 Volllaststunden (Potsdam, Sand). Die Heizleistung folgt aus der festen Jahresarbeitszahl 5 (Entzugsleistung × 5/4), der Volumenstrom aus 300 l/h je Strang. Der Abschlagsfaktor mindert Entzugsleistung, Heizleistung und Jahreswerte für große Felder: Auf „auto“ (Standard) gilt bis 50 Stränge 1,00 wie im Handbuch, ab 300 Strängen 0,60, dazwischen ein gleitender Übergang. Abgeleitet ist er aus ausgeführten GeoCollect-Projekten, die je Strang mit weniger Leistung geplant wurden; das Info-Symbol neben dem Feld zeigt die Projekte mit Werten und Quellen. Eine eigene Eingabe (0,1 bis 1) schaltet „auto“ aus. Abstände: zu Gebäuden 1 m wie im Handbuch, zu Bäumen wie bei den Sonden. In Berlin werden zusätzlich Wasserschutzgebiete (Geoportal Berlin) und der Grundwasserflurabstand (Umweltatlas 2020, mittlerer Stand) abgefragt. Wasserschutzgebiete schließen die Fläche nicht aus; der Hinweis nennt, was das Handbuch dazu sagt (es entscheidet die Untere Wasserbehörde). Zum Flurabstand erscheinen die Hinweise des Handbuchs: unter 1,5 m Auslegung auf −6 °C (Kap. 2.3), unter 2,5 m kann der Abstand zwischen Kollektor-Unterkante (1,5 m) und höchstem Grundwasserstand unter 1 m liegen (Anlage 7.7), im Wasserschutzgebiet unter 3,5 m ggf. Bentonit-Sperrschicht (Kap. 4.7). Gefälle und Kosten werden nicht berücksichtigt.</p>
     </div>
     <div class="space-y-1">
         <h3 class="font-bold text-zinc-900 flex items-center gap-2">🏠 Geo-Check-Companion</h3>
@@ -2317,14 +2343,26 @@
             10: { laenge: 10, reihen: 1, text: "10 m, gerade (1 Reihe)" }
         };
 
+        // Abschlag nach Feldgröße: Große GeoCollect-Felder werden in ausgeführten Projekten mit weniger
+        // Leistung je Strang geplant als nach Handbuch (Referenzen in docs/kollektor_abschlag_prompt.md).
+        // Bis 50 Stränge 1,0, ab 300 Strängen 0,6, dazwischen log-linear. Empirisch, keine Herstellerangabe.
+        const KOLLEKTOR_ABSCHLAG = { ab: 50, bis: 300, min: 0.6 };
+        function kollektorAbschlag(n) {
+            const a = KOLLEKTOR_ABSCHLAG;
+            if (!(n > a.ab)) return 1;
+            if (n >= a.bis) return a.min;
+            return 1 - (1 - a.min) * Math.log(n / a.ab) / Math.log(a.bis / a.ab);
+        }
+
         function kollektorZone(nr) {
             return KOLLEKTOR_ZONEN.find(z => z.nr === nr) || KOLLEKTOR_ZONEN.find(z => z.nr === KOLLEKTOR_STANDARD.zone);
         }
 
         // Potenzial für n Stränge. Die Entzugsleistung ist der kleinere Wert aus Tabellenleistung und
         // Tabellen-Jahresarbeit ÷ Volllaststunden (die ungünstigste Auslegung bestimmt, Kap. 4.1).
-        // Heizleistung und Heizwärme mit JAZ 5: Entzug × 5/4.
-        function kollektorPotenzial(n, zoneNr, boden, volllaststunden) {
+        // Heizleistung und Heizwärme mit JAZ 5: Entzug × 5/4. faktor (Abschlag, 0 < faktor ≤ 1) mindert
+        // Entzug, Heizleistung und Jahreswerte, nicht die Strangzahl, die W/m² und den Volumenstrom.
+        function kollektorPotenzial(n, zoneNr, boden, volllaststunden, faktor = 1) {
             const z = kollektorZone(zoneNr);
             const b = KOLLEKTOR_BODENARTEN[boden] ? boden : 0;
             const wm2 = z.w[b], kwhm2 = z.kwh[b];
@@ -2333,12 +2371,14 @@
             const leistungTabelle = flaeche * wm2 / 1000;              // kW
             const jahresarbeit = flaeche * kwhm2 / 1000;               // MWh/a
             const leistungAusArbeit = jahresarbeit * 1000 / stunden;   // kW
-            const entzugKW = Math.min(leistungTabelle, leistungAusArbeit);
+            const f0 = faktor > 0 && faktor <= 1 ? faktor : 1;
+            const entzugOhneAbschlag = Math.min(leistungTabelle, leistungAusArbeit);
+            const entzugKW = entzugOhneAbschlag * f0;
             const entzugMWh = entzugKW * stunden / 1000;
             const f = KOLLEKTOR.jaz / (KOLLEKTOR.jaz - 1);
             return {
                 zone: z, bodenart: KOLLEKTOR_BODENARTEN[b], wm2, kwhm2, stunden, flaeche,
-                leistungTabelle, jahresarbeit, entzugKW,
+                leistungTabelle, jahresarbeit, entzugKW, entzugOhneAbschlag, faktor: f0,
                 begrenzt: leistungAusArbeit < leistungTabelle,
                 stundenTabelle: kwhm2 * 1000 / wm2,
                 heizKW: entzugKW * f, entzugMWh, heizMWh: entzugMWh * f,
@@ -2719,10 +2759,21 @@
                 const altSch = KOLLEKTOR_SCHEMATA[alt.schema];
                 h.push(`Mit dem Verlegeschema „${altSch.text}“ passen hier ${alt.anzahl} statt ${z.anzahl} Stränge.`);
             }
-            if (z.anzahl > 0 && r.entzugKW < 0.95 * r.leistungTabelle) {
+            if (z.anzahl > 0 && r.entzugOhneAbschlag < 0.95 * r.leistungTabelle) {
                 h.push(`Bei ${r.stunden.toLocaleString('de-DE')} Volllaststunden begrenzt die Jahresarbeit laut Tabelle (${r.kwhm2} kWh/m²) ` +
-                    `die Entzugsleistung auf ${formatKW(r.entzugKW)} statt ${formatKW(r.leistungTabelle)} kW. ` +
+                    `die Entzugsleistung auf ${formatKW(r.entzugOhneAbschlag)} statt ${formatKW(r.leistungTabelle)} kW` +
+                    (r.faktor < 1 ? ' (vor Abschlag). ' : '. ') +
                     `Die Tabellenwerte entsprechen rund ${(Math.round(r.stundenTabelle / 10) * 10).toLocaleString('de-DE')} Volllaststunden.`);
+            }
+            if (z.anzahl > 0) {
+                const auto = kollektorAbschlagAuto(z.anzahl);
+                if (abschlagModus === 'auto' && auto < 1) {
+                    h.push(`Für ${z.anzahl.toLocaleString('de-DE')} Stränge rechnet das Werkzeug mit dem Abschlagsfaktor ${faktorText(auto)} ` +
+                        `(${Math.round(auto * 100)} % der Tabellenwerte). Ausgeführte GeoCollect-Anlagen mit 300 und mehr Strängen ` +
+                        '(z. B. Winsen, Salzgitter-Tiede, Berlin Maikäferpfad) liegen bei 53–65 % der Handbuchwerte je Strang.');
+                } else if (abschlagModus === 'manuell' && Math.abs(r.faktor - auto) > 0.005) {
+                    h.push(`Abschlagsfaktor manuell ${faktorText(r.faktor)}; nach Feldgröße (auto) wären es ${faktorText(auto)}.`);
+                }
             }
             if (p.boden !== 0) {
                 h.push('Die Tabellenwerte für Lehm und Ton gelten für Böden mit kapillarer Struktur (Wassersättigung 15–50 %). ' +
@@ -2732,12 +2783,120 @@
             return h;
         }
 
+        // Abschlagsfaktor: Modus 'auto' (Standard, nach Strangzahl) oder 'manuell' (Eingabe 0,1–1).
+        // Der Auto-Wert wird auf zwei Stellen gerundet, damit Anzeige und Rechnung übereinstimmen.
+        let abschlagModus = 'auto';
+        function kollektorAbschlagAuto(n) { return Math.round(kollektorAbschlag(n) * 100) / 100; }
+        function faktorText(f) { return f.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function abschlagFaktor() {
+            const auto = kollektorZustand ? kollektorAbschlagAuto(kollektorZustand.anzahl) : 1;
+            if (abschlagModus === 'auto') return auto;
+            const f = leseZahl('kollektorAbschlag');
+            return f > 0 && f <= 1 ? f : auto;
+        }
+        function abschlagHerkunft() { return abschlagModus === 'auto' ? 'auto nach Feldgröße' : 'manuell'; }
+
+        // Überträgt Modus und Auto-Wert in Eingabefeld und "auto"-Schalter.
+        function zeigeAbschlag() {
+            const input = document.getElementById('kollektorAbschlag');
+            const chip = document.getElementById('abschlagAutoBtn');
+            if (!input || !chip) return;
+            const auto = abschlagModus === 'auto';
+            const n = kollektorZustand ? kollektorZustand.anzahl : null;
+            if (auto) input.value = n === null ? '' : faktorText(kollektorAbschlagAuto(n));
+            setzeChip(chip, auto, false);
+            chip.title = n === null
+                ? (auto ? 'Abschlagsfaktor wird nach der Berechnung aus der Strangzahl ermittelt.' : 'Klicken: Abschlagsfaktor nach Feldgröße ermitteln.')
+                : auto ? `Faktor nach Feldgröße für ${n.toLocaleString('de-DE')} Stränge: ${faktorText(kollektorAbschlagAuto(n))}. Eine eigene Eingabe schaltet auto aus.`
+                : `Klicken: Faktor nach Feldgröße übernehmen (${faktorText(kollektorAbschlagAuto(n))}).`;
+        }
+
+        function schalteAbschlagAuto() {
+            abschlagModus = abschlagModus === 'auto' ? 'manuell' : 'auto';
+            const input = document.getElementById('kollektorAbschlag');
+            if (abschlagModus === 'manuell' && input.value === '') input.value = faktorText(1);
+            document.getElementById('meldung-kollektorAbschlag').classList.add('hidden');
+            zeigeAbschlag();
+            if (istKollektor() && kollektorZustand) updateKollektorErgebnisse();
+        }
+
+        // Referenzprojekte für die Erläuterung. anteil: Wert je Strang ÷ Werkzeugwert (Potsdam, Sand).
+        const QUELLE = {
+            ref: ['GeoCollect-Referenzen', 'https://www.geocollect.de/referenzen'],
+            chemnitz: ['Chemnitzer Energiedialog', 'https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf'],
+            offenburg: ['Geotherm Offenburg', 'https://www.geotherm-offenburg.de//sites/geotherm-offenburg.de/files/media_document/2024-03/Tag%201_K2_14_50%20Uhr_Frotscher.pdf'],
+            janssen: ['Consulting Janssen', 'https://consulting-janssen.de/projekte/477-kilowatt-kalte-nahwaerme-aus-8-800-erdwaermekollektoren-fuer-drei-schulen-und-eine-turnhalle/']
+        };
+        const KOLLEKTOR_REFERENZEN = [
+            { name: 'Boardinghaus Hamburg-St. Pauli', n: 37, ebenen: 1, angabe: '33 kW Entzug', anteil: '95 %', q: [QUELLE.ref] },
+            { name: 'Fitnessstudio MatrixFit, Spelle', n: 40, ebenen: 1, angabe: '40 kW Heizleistung', anteil: '85 %',
+                q: [QUELLE.ref, ['Pressemitteilung', 'https://www.geocollect.de/Presse/GC-PM_2021-05-25_Fit-fuer-eine-klimagerechte-Zukunft-Matrixfit-GeoCollect.pdf']] },
+            { name: 'Kita Bruchsal-Heidelsheim', n: 60, ebenen: 2, angabe: '54 kW Heizleistung', anteil: '77 %', q: [QUELLE.ref] },
+            { name: '2 MFH Lüneburg (hybrid, mit Energiezäunen)', n: 140, ebenen: 1, angabe: '2 × 70 kW Heizleistung', anteil: '86 %',
+                q: [QUELLE.ref, ['Umweltbundesamt', 'https://www.umweltbundesamt.de/100-prozent-erneuerbare-waerme-fuer-lueneburger'], QUELLE.offenburg] },
+            { name: 'Feuer- und Rettungswache Hamburg-Finkenwerder', n: 150, ebenen: 2, angabe: '150 kW Heizleistung', anteil: '86 %', q: [QUELLE.ref] },
+            { name: 'Altbausanierung (Ort nicht genannt)', n: 180, ebenen: 2, angabe: '150 kW Heizlast', anteil: '71 %', q: [QUELLE.chemnitz] },
+            { name: 'Kaltes Nahwärmenetz Winsen/Luhe', n: 300, ebenen: 1, angabe: '150 kW Entzug (53 %), 180 kW Heizleistung (51 %)', anteil: '53 %',
+                q: [QUELLE.ref, ['BWP', 'https://www.waermepumpe.de/verband/referenzobjekte/kaltes-nahwaermenetz-mit-oberflaechennaher-geothermie-in-winsen/']] },
+            { name: 'Kaltes Nahwärmenetz (Ort nicht genannt)', n: 408, ebenen: null, angabe: '370 kW, Entzug oder Heizleistung unklar', anteil: '78–97 %',
+                q: [QUELLE.offenburg, ['BWP Kurzpräsentation', 'https://www.waermepumpe.de/fileadmin/user_upload/bwp_service/Forum_Waermepumpe/Praesentationen/Vortraege_19._Forum_Waermepumpe/Tag_2/GeoCollect_-_Kurzpraesentation_GeoCollect_Quartiersloesungen.pdf']] },
+            { name: 'Kaltes Nahwärmenetz Salzgitter-Tiede', n: 500, ebenen: 2, angabe: '360 kW Heizleistung', anteil: '62 %', q: [QUELLE.ref] },
+            { name: 'Berlin, Maikäferpfad (Sportplatz)', n: 880, ebenen: 1, angabe: '477 kW Entzug; Arbeit 954,8 MWh/a = 65 %', anteil: '58 %',
+                q: [QUELLE.janssen, ['entwicklungsstadt.de', 'https://www.entwicklungsstadt.de/erdwaerme-unter-dem-spielfeld-wie-berlin-einen-fussballplatz-zur-energiequelle-macht/']] },
+            { name: 'Sportplatz 100 × 70 m (Planung)', n: 1710, ebenen: 2, angabe: '1,2 MW WP; Arbeit knapp 2.000 MWh/a = 70 %', anteil: '60 %', q: [QUELLE.chemnitz] },
+            { name: 'Feld 34 ha mit PVT (Planung)', n: 4833, ebenen: 1, angabe: '5.000 MWh/a Entzug, Anteil bezogen auf die Arbeit, mit PVT', anteil: '62 %', q: [QUELLE.chemnitz] }
+        ];
+
+        function zeigeAbschlagInfo() {
+            const link = ([text, url]) => `<a href="${url}" target="_blank" rel="noopener" class="underline hover:text-zinc-900">${text}</a>`;
+            const n = kollektorZustand ? kollektorZustand.anzahl : null;
+            const zeilen = KOLLEKTOR_REFERENZEN.map(r => `<tr class="border-t border-zinc-100 align-top">
+                <td class="py-1.5 pr-2">${r.name}<div class="text-zinc-500">${r.angabe}${r.ebenen === 2 ? ', 2 Ebenen' : ''} · ${r.q.map(link).join(', ')}</div></td>
+                <td class="py-1.5 text-right font-mono whitespace-nowrap" style="padding-left:.5rem">${r.n.toLocaleString('de-DE')}</td>
+                <td class="py-1.5 text-right font-mono whitespace-nowrap" style="padding-left:.75rem">${r.anteil}</td>
+                <td class="py-1.5 text-right font-mono whitespace-nowrap" style="padding-left:.75rem">${Math.round(kollektorAbschlagAuto(r.n) * 100)} %</td></tr>`).join('');
+            oeffneDialog(`
+                <h2 class="font-semibold text-zinc-900 mb-2">Abschlagsfaktor nach Feldgröße</h2>
+                <p class="mb-2">Die Leistungstabelle des Herstellers gilt je Strang, unabhängig von der Größe des Felds. In ausgeführten
+                    GeoCollect-Projekten wird für große Felder deutlich weniger Leistung je Strang angesetzt. Ein Grund: Die Stränge
+                    kühlen das Erdreich gegenseitig aus, in der Feldmitte am stärksten.</p>
+                <p class="mb-2">Der Faktor mindert Entzugsleistung, Heizleistung, jährlichen Wärmeentzug und Heizwärme. Strangzahl,
+                    spezifische Entzugsleistung (Tabellenwert) und Volumenstrom bleiben gleich.</p>
+                <p class="mb-1"><b>Auto</b> (Standard) aus der Strangzahl n:</p>
+                <ul class="list-disc pl-5 mb-2">
+                    <li>bis 50 Stränge: 1,00 (wie Handbuch)</li>
+                    <li>50 bis 300 Stränge: 1 − 0,4 · ln(n/50) / ln 6, also von 1,00 auf 0,60</li>
+                    <li>ab 300 Strängen: 0,60</li>
+                </ul>
+                ${n !== null ? `<p class="mb-2">Aktuelles Feld: ${n.toLocaleString('de-DE')} Stränge, Faktor auto ${faktorText(kollektorAbschlagAuto(n))}.</p>` : ''}
+                <p class="mb-3">Eine eigene Eingabe (0,1 bis 1) schaltet auto aus; ein Klick auf „auto“ stellt den Wert nach Feldgröße wieder her.</p>
+                <h3 class="font-semibold text-zinc-900 mb-1">Referenzprojekte</h3>
+                <p class="text-xs text-zinc-500 mb-1">Anteil = Wert je Strang ÷ Werkzeugwert je Strang (Potsdam, Sand: 0,94 kW Entzug,
+                    1,17 kW Heizleistung, 1,66 MWh/a Entzug), bezogen auf die Leistung, wenn nicht anders angegeben. „auto“ ist der Faktor
+                    des Werkzeugs für diese Strangzahl. Standorte und Böden unterscheiden sich, der Vergleich ist grob.</p>
+                <table class="w-full text-xs leading-5 mb-3">
+                    <thead><tr class="text-zinc-500 text-left"><th class="font-medium">Projekt</th>
+                        <th class="font-medium text-right" style="padding-left:.5rem">Stränge</th><th class="font-medium text-right" style="padding-left:.75rem">Anteil</th>
+                        <th class="font-medium text-right" style="padding-left:.75rem">auto</th></tr></thead>
+                    <tbody>${zeilen}</tbody>
+                </table>
+                <h3 class="font-semibold text-zinc-900 mb-1">Literatur</h3>
+                <p class="text-xs text-zinc-600 mb-2">Zu GeoCollect gibt es keine unabhängige Untersuchung der Feldgröße; der Faktor ist
+                    aus den Referenzen abgeleitet, keine Herstellerangabe. Messungen am großen Kollektorfeld Bad Nauheim zeigen eine stärkere
+                    Abkühlung in der Feldmitte (${link(['Rammler & Bertermann 2025', 'https://doi.org/10.1007/s00767-024-00580-x'])}).
+                    Die gegenseitige Beeinflussung in Kollektorfeldern gilt als offene Forschungsfrage (Van de Ven 2025,
+                    Dissertation Universität Halle; Modell für Grabenkollektoren:
+                    ${link(['Geothermics 2024', 'https://doi.org/10.1016/j.geothermics.2024.103123'])}). Das Projekt KNW-Opt II
+                    (Bad Nauheim, Soest) soll bis 2029 Planungsregeln liefern. Stand: Dezember 2026.</p>`, 'Abschlagsfaktor');
+        }
+
         function updateKollektorErgebnisse() {
             const z = kollektorZustand;
             const box = document.getElementById('eingabeHinweis');
             if (!z) { box.classList.add('hidden'); return; }
             const p = kollektorParameter();
-            const r = kollektorPotenzial(z.anzahl, p.zone, p.boden, p.volllaststunden);
+            zeigeAbschlag();
+            const r = kollektorPotenzial(z.anzahl, p.zone, p.boden, p.volllaststunden, abschlagFaktor());
             const setze = (id, text) => { document.querySelector(`#${id} .font-mono`).textContent = text; };
             setze('kollektorStraenge', `${z.anzahl.toLocaleString('de-DE')} (${(z.anzahl * KOLLEKTOR.module).toLocaleString('de-DE')} Module)`);
             setze('kollektorKontrolle', Number.isFinite(z.kontrolle) ? `${z.kontrolle.toLocaleString('de-DE')} Stränge` : `${LEER} Stränge`);
@@ -2947,6 +3106,7 @@
                 document.querySelector(`#${id} .font-mono`).textContent = einheit ? `${LEER} ${einheit}` : LEER;
             });
             document.getElementById('eingabeHinweis').classList.add('hidden');
+            zeigeAbschlag();
             markiereVeraltet(false);
         }
 
@@ -4381,7 +4541,7 @@
                 { label: "Stränge", wert: z.anzahl.toLocaleString("de-DE"), einheit: z.anzahl === 1 ? "Strang" : "Stränge",
                     sub: `${(z.anzahl * KOLLEKTOR.module).toLocaleString("de-DE")} Module` },
                 { label: "Spez. Entzugsleistung", wert: spez[0], einheit: spez[1] },
-                { label: "Entzugsleistung", wert: entzug[0], einheit: entzug[1] },
+                { label: "Entzugsleistung", wert: entzug[0], einheit: entzug[1], sub: `Abschlagsfaktor ${faktorText(abschlagFaktor())}` },
                 { label: "Heizleistung", wert: heiz[0], einheit: heiz[1], sub: `bei JAZ ${KOLLEKTOR.jaz}` },
             ];
             const ergebnisse = [
@@ -4406,6 +4566,7 @@
                 { label: "Reihenabstand", wert: `${KOLLEKTOR.reihenAbstand.toLocaleString("de-DE")} m` },
                 { label: "Einbautiefe (Unterkante)", wert: `${KOLLEKTOR.einbautiefe.toLocaleString("de-DE")} m` },
                 { label: "JAZ der Wärmepumpe", wert: String(KOLLEKTOR.jaz) },
+                { label: "Abschlagsfaktor", wert: faktorText(abschlagFaktor()), sub: abschlagHerkunft() },
                 { label: "Volllaststunden", wert: `${document.getElementById("volllaststunden").value} h/a` },
                 { label: "Abstand zu Gebäuden", wert: `${document.getElementById("gebäudeAbstand").value} m` },
                 { label: "Abstand zu Bäumen", wert: `${document.getElementById("bäumeAbstand").value} m`,
@@ -4843,7 +5004,7 @@
                     { label: 'Stränge', v: [z.anzahl.toLocaleString('de-DE'), z.anzahl === 1 ? 'Strang' : 'Stränge'],
                         sub: `${(z.anzahl * KOLLEKTOR.module).toLocaleString('de-DE')} Module, ${schema.text}` },
                     { label: 'Spezifische Entzugsleistung', v: exportValue('kollektorSpez'), key: true },
-                    { label: 'Entzugsleistung', v: exportValue('kollektorEntzug'), sub: 'gesamtes Kollektorfeld' },
+                    { label: 'Entzugsleistung', v: exportValue('kollektorEntzug'), sub: `gesamtes Kollektorfeld, Abschlagsfaktor ${faktorText(abschlagFaktor())}` },
                     { label: 'Heizleistung', v: exportValue('kollektorHeiz'), sub: `bei JAZ ${KOLLEKTOR.jaz}` },
                 ],
                 minor: [
@@ -4857,6 +5018,7 @@
                     ['Klimazone', `${zone.nr} – ${zone.ort}`],
                     ['Bodenart', KOLLEKTOR_BODENARTEN[p.boden] || KOLLEKTOR_BODENARTEN[0]],
                     ['Volllaststunden', exportNumber('volllaststunden') + ' h/a'],
+                    ['Abschlagsfaktor', faktorText(abschlagFaktor()) + (abschlagModus === 'auto' ? ' (auto)' : '')],
                     ['Reihenabstand', KOLLEKTOR.reihenAbstand.toLocaleString('de-DE') + ' m'],
                     ['Abstand Gebäude', exportNumber('gebäudeAbstand') + ' m'],
                     ['Abstand Bäume', exportNumber('bäumeAbstand') + ' m' + (kronenAn() ? ' (Krone)' : '')],
@@ -5306,7 +5468,8 @@
                 // Stränge als Linien; dazu die Eingaben und Kennzahlen, damit der Import das Ergebnis wieder anzeigt.
                 allLayersData.kollektorLayer = layerGroupToGeoJSON(kollektorLayer);
                 const kp = kollektorParameter();
-                allLayersData.kollektor = Object.assign({ zone: kp.zone, boden: kp.boden, schema: kp.schema },
+                allLayersData.kollektor = Object.assign({ zone: kp.zone, boden: kp.boden, schema: kp.schema,
+                    abschlag: abschlagFaktor(), abschlagModus },
                     kollektorZustand ? { anzahl: kollektorZustand.anzahl, kontrolle: kollektorZustand.kontrolle,
                         flaeche: Math.round(kollektorZustand.flaeche * 10) / 10 } : {});
             }
@@ -5465,6 +5628,13 @@
                         waehle('klimazone', k.zone);
                         waehle('bodenart', k.boden);
                         waehle('verlegeschema', k.schema);
+                        // Abschlag: manuell nur, wenn so exportiert; sonst auto aus der Strangzahl.
+                        if (k.abschlagModus === 'manuell' && k.abschlag > 0 && k.abschlag <= 1) {
+                            abschlagModus = 'manuell';
+                            document.getElementById('kollektorAbschlag').value = zahlText(k.abschlag);
+                        } else {
+                            abschlagModus = 'auto';
+                        }
                         if (hasFeatures('kollektorLayer')) {
                             L.geoJSON(data.kollektorLayer, { style: () => KOLLEKTOR_LINIE, onEachFeature: (f, layer) => layer.addTo(kollektorLayer) });
                             addDebugLog(`${data.kollektorLayer.features.length} Kollektorstränge importiert.`);
@@ -5506,7 +5676,10 @@
             sondenAbstand: { min: 6, minText: 'Der Sondenabstand muss mindestens 6 m betragen.' },
             regenerationsgrad: { min: 0, max: 100,
                 minText: 'Der Regenerationsgrad muss zwischen 0 und 100 % liegen.',
-                maxText: 'Der Regenerationsgrad muss zwischen 0 und 100 % liegen.' }
+                maxText: 'Der Regenerationsgrad muss zwischen 0 und 100 % liegen.' },
+            kollektorAbschlag: { min: 0.1, max: 1,
+                minText: 'Der Abschlagsfaktor muss zwischen 0,1 und 1 liegen.',
+                maxText: 'Der Abschlagsfaktor muss zwischen 0,1 und 1 liegen.' }
         };
         // Liefert true, wenn der Wert zurückgesetzt wurde.
         function pruefeEingabe(id) {
@@ -5567,6 +5740,12 @@
             document.querySelectorAll('#verfahrenWahl [data-verfahren]').forEach(b =>
                 b.addEventListener('click', () => setzeVerfahren(b.dataset.verfahren)));
             ['klimazone', 'bodenart'].forEach(id => document.getElementById(id).addEventListener('input', updateResultsWithoutColorReset));
+            // Eine eigene Eingabe schaltet den Abschlagsfaktor auf manuell.
+            document.getElementById('kollektorAbschlag').addEventListener('input', () => {
+                if (abschlagModus !== 'manuell') abschlagModus = 'manuell';
+                updateResultsWithoutColorReset();
+            });
+            zeigeAbschlag();
             // Ein anderes Verlegeschema ändert die Anordnung: Ergebnis veraltet.
             document.getElementById('verlegeschema').addEventListener('input', () => { if (hatErgebnis()) markiereVeraltet(true); });
         })();
