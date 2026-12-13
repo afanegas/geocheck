@@ -111,3 +111,34 @@ Klimazone um etwa ±15 %. Der Vergleich ist deshalb nur grob.
 Die Referenzblätter (Dateinamen 2506xx–2507xx, z. B. `250728_Referenz_GeoCollect_Kaltes_Nahwaermenetz_Winsen_Luhe.pdf`)
 stammen von GeoCollect und wurden als PDF bereitgestellt. Sie sind vermutlich über
 [geocollect.de/referenzen](https://www.geocollect.de/referenzen) abrufbar; die Seite war aus der Arbeitsumgebung nicht erreichbar.
+
+## Literatur zu Simulation und Dimensionierung
+
+Stand der Recherche: Dezember 2026. Es gibt **keine unabhängige wissenschaftliche Arbeit zu
+GeoCollect selbst**, also keine Simulation, keine Messauswertung und keine Untersuchung zur Feldgröße.
+Die Herstellerwerte (142,61 W/m², 1,2 kW Heizleistung pro Strang) sind nur in eigenen Unterlagen
+und im EU-Projekt belegt. Die folgenden Arbeiten behandeln verwandte Kollektortypen und stützen
+den Abschlag nur qualitativ.
+
+| Quelle | Thema | Was sie zur Feldgröße bzw. gegenseitigen Beeinflussung sagt |
+|---|---|---|
+| CORDIS, Projekt 768292 „GeoCollector“ (Holzammer + GeoCollect, 2017–2019, EU-Beitrag 2,09 Mio. €), [cordis.europa.eu/project/id/768292](https://cordis.europa.eu/project/id/768292) | Markteinführung des Moduls | Nennt 142,61 W/m², 1/7 der Fläche herkömmlicher Kollektoren und 35 m² für 5 kW Entzug; „wissenschaftlich nachgewiesen“, aber ohne veröffentlichte Messreihen. Nichts zur Feldgröße. |
+| Rammler, M.; Bertermann, D. (2025): Großkollektoranlage Bad Nauheim. *Grundwasser*, [doi:10.1007/s00767-024-00580-x](https://doi.org/10.1007/s00767-024-00580-x) | Messdaten eines großen Flächenkollektorfelds (2 Ebenen, 1,5 und 2,9 m, ca. 22.000 m², kein GeoCollect) | Entzug 0,81 GWh (2022) und 1,01 GWh (2023) bei Auslegung auf 2,3 GWh/a. In der **Feldmitte kühlt der Boden stärker ab**, die Autoren führen das auf die gegenseitige Beeinflussung der Kollektorabschnitte zurück. Das ist der einzige gemessene Hinweis auf einen Feldgrößeneffekt. Rund 92 kWh/m² Grundfläche und Jahr. |
+| Stockinger, V. (2025): KNW-Opt II – Kalte Nahwärme skalieren mit echten Messdaten. *Geothermische Energie* 112 | Forschungsprojekt 2025–2029 (Bad Nauheim, Soest 31.700 m²) | Noch keine Ergebnisse. Ziel sind Planungsregeln für Großkollektoranlagen; **später prüfen**, ob daraus ein belastbarer Abschlag ableitbar ist. |
+| Van de Ven, A.; Bayer, P.; Koenigsdorff, R. (2024): Finite plane source model for planar trench collectors. *Geothermics* 124, 103123, [doi:10.1016/j.geothermics.2024.103123](https://doi.org/10.1016/j.geothermics.2024.103123) | Analytisches Modell für Plattengrabenkollektoren (Versuchsfeld Biberach, Platte 7 × 1,2 m) | Ein einzelner Kollektor. Benachbarte Kollektoren lassen sich per räumlicher Superposition ergänzen; damit wäre ein Feldabschlag berechenbar. |
+| Van de Ven et al. (2025): Freezing and thawing around ground heat collectors. *Geothermal Energy* 13:43, [doi:10.1186/s40517-025-00367-0](https://doi.org/10.1186/s40517-025-00367-0) | Vereisung um Horizontal- und Grabenkollektoren | Die maximale Frostausbreitung ist ein Auslegungskriterium, damit Frostzonen benachbarter Kollektoren nicht zusammenwachsen. Für GeoCollect mit 0,7 m Abstand relevant, aber nicht beziffert. |
+| Van de Ven et al. (2025): Thermal response test data of ground heat collectors. *Scientific Data*, [doi:10.1038/s41597-025-06072-8](https://doi.org/10.1038/s41597-025-06072-8) | Messdatensatz Biberach | Einspeisung 105–183 W/m², Entzug ca. 83 W/m² im Kurzzeittest. Einzelkollektoren, keine Felddaten. |
+| Van de Ven, A. (2025): Contributions to analytical, consistent modelling of borehole heat exchangers and ground heat collectors. Dissertation, Universität Halle-Wittenberg (opendata.uni-halle.de) | Modellrahmen für Sonden und Kollektoren | Nennt die **thermische Charakterisierung von Kollektorfeldern**, also die gegenseitige Beeinflussung benachbarter Kollektoren, ausdrücklich als **offene Forschungsfrage**. Langzeitdaten zur Validierung fehlen noch. |
+| Mirchev, N. (2014): Numerische Simulation von Flächen-, Graben- und Steilkollektoren. Diplomarbeit, TU Wien | 2D-FE-Simulation eines einzelnen Grabens (4,8 m tief, 1,5 m breit, 26 Rohre) | Grabenkollektor ca. 17,5 W/m² (2400 h/a) bzw. 23,3 W/m² (1800 h/a). Die Leistung sinkt ohne Regeneration über 4 Jahre um ca. 6 %. Breitere Gräben bringen mehr Leistung, weil sich die beiden Rohrspalten weniger beeinflussen. Kein Mehrgraben- oder Feldmodell. |
+| Zschoke, K. et al. (2024): Machbarkeitsstudie Erdwärme in sächsischen Quartieren. Abschlussbericht für das LfULG | Quartiersversorgung mit oberflächennaher Geothermie | Nur allgemein: Flächenkollektoren brauchen etwa die doppelte beheizte Wohnfläche; versiegelte oder beschattete Oberflächen mindern die Leistung erheblich. In den Fallstudien werden Kollektoren als „nicht machbar“ bzw. „nicht zu empfehlen“ eingestuft. Keine Werte zur Feldgröße. |
+
+### Folgerung für den Abschlag
+
+- Der Abschlag bleibt **empirisch** aus den Referenzprojekten abgeleitet. Kein Modell und keine
+  Norm liefert dafür einen Wert.
+- Die Messung in Bad Nauheim und die Forschungsliteratur bestätigen die Richtung:
+  Große Felder kühlen in der Mitte stärker ab, weil sich die Kollektoren gegenseitig beeinflussen.
+- Ein berechneter Abschlag wäre mit dem Superpositionsansatz von Van de Ven et al. möglich.
+  Dafür bräuchte man die Bodenparameter und Lastprofile je Standort; das geht über ein Potenzialwerkzeug hinaus.
+- Sobald KNW-Opt II Ergebnisse veröffentlicht (Laufzeit bis April 2029), sollte der Abschlag damit
+  überprüft werden.
