@@ -1,7 +1,7 @@
 <!--
 	=======================================================
 	Projektname   : Geo-Check light
-	Version       : v3.6.1
+	Version       : v3.6.0
 	Erstellungsdatum : 26.09.2026
 	Autor	      : Alejandro Fanegas
 	Lizenz        : MIT-Lizenz
@@ -501,7 +501,7 @@
             </div>
             <div
                 class="shrink-0 text-xs text-zinc-500 font-medium tracking-wide uppercase bg-zinc-50 px-2 py-1 rounded border border-zinc-100">
-                v3.6.1
+                v3.6.0
                 <button type="button" onclick="showChangelog()"
                     class="ml-2 underline hover:text-zinc-700 transition-colors uppercase">Changelog</button>
             </div>
@@ -974,23 +974,12 @@
     <script type="text/markdown" id="changelog-md">
 # Changelog Geo-Check light
 
-## Version 3.6.1 (13.12.2026)
+## Version 3.6.0 (13.12.2026)
 
-- Grabenkollektor: neuer Abschlagsfaktor nach Feldgröße. Auf „auto“ (Standard) bis 50 Stränge 1,00 wie im Handbuch, ab 300 Strängen 0,60, dazwischen gleitend; eigene Werte von 0,1 bis 1 möglich.
-- Der Faktor mindert Entzugsleistung, Heizleistung und Jahreswerte, nicht die Strangzahl.
-- Der Volumenstrom der Sole wird nicht mehr angezeigt.
-- Grabenkollektor: Rechnung wie im Handbuch (Kap. 4.1.1 mit Korrekturfaktor unter 142,61 W/m², Kap. 4.1.3 mit Faktor 1,2); die Werte liegen rund 4 % niedriger als bisher, bei guten Böden und 1.800 h bis 20 %.
-- Das Info-Symbol am Abschlagsfaktor erläutert ihn und listet die Referenzprojekte mit Werten und Quellen.
-- PDF, PNG und GeoJSON nennen den Faktor; der Import übernimmt ihn.
-
-## Version 3.6.0 (12.12.2026)
-
-- Neues Verfahren „Grabenkollektor“ (GeoCollect) neben den Erdwärmesonden, umschaltbar über „Verfahren“. Die gezeichneten Flächen bleiben erhalten.
-- Die Stränge (10 Module, 7 m²) werden geometrisch in der nutzbaren Fläche angeordnet, Reihenabstand 0,7 m, Verlegeschema 5 m U-förmig oder 10 m gerade. Zur Kontrolle wird die Fläche ÷ 7 m² angezeigt.
-- Entzugsleistung nach der Leistungstabelle des Herstellers (Klimazone, Standard Potsdam; Bodenart, Standard Sand), JAZ 5 fest.
-- Gebäudeabstand im Kollektormodus 1 m (Handbuch), Baumabstand wie bei den Sonden.
-- In Berlin: Hinweis auf Wasserschutzgebiete und Grundwasserflurabstand (Umweltatlas 2020) mit den Hinweisen aus dem Handbuch. Wasserschutzgebiete schließen die Fläche nicht aus.
-- PDF, PNG und GeoJSON exportieren auch das Kollektorfeld; der Import stellt es wieder her.
+- Neues Verfahren „Grabenkollektor“ (GeoCollect) neben den Erdwärmesonden.
+- Entzugsleistung nach der Leistungstabelle des Herstellers (Klimazone, Bodenart), JAZ 5 fest.
+- Abschlagsfaktor nach Feldgröße, auf Basis von Referenzprojekten.
+- Hinweis auf Wasserschutzgebiete und Grundwasserflurabstand.
 
 ## Version 3.5.1 (21.11.2026)
 

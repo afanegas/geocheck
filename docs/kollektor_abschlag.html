@@ -176,7 +176,7 @@ const sym = (form, farbe, hohl) => {
 };
 leg.innerHTML = Object.values(SERIEN).map(s => `<span>${sym(s.form, s.farbe)}${s.name}</span>`).join('') +
   `<span>${sym('unklar', 'var(--text-secondary)')}Art unklar (Spanne)</span>` +
-  `<span>${sym('strich', 'var(--text-secondary)')}Abschlagsfaktor auto (Geo-Check light 3.6.1): 100 % bis 50 Stränge, 60 % ab 300</span>`;
+  `<span>${sym('strich', 'var(--text-secondary)')}Abschlagsfaktor auto (Geo-Check light 3.6.0): 100 % bis 50 Stränge, 60 % ab 300</span>`;
 
 // Tabelle
 const tb = document.querySelector('#tabelle tbody');
