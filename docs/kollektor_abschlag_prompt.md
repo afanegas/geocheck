@@ -1,6 +1,6 @@
 # Abschlag nach Feldgröße für den Grabenkollektor (GeoCollect)
 
-Stand: 13.12.2026. Eingebaut in Geo-Check light 3.6.1 als Eingabe „Abschlagsfaktor“ mit Schalter „auto“ (Standard) und Info-Symbol mit den Referenzprojekten; eigene Werte 0,1 bis 1. Grafik der Projekte: [kollektor_abschlag.html](kollektor_abschlag.html)
+Stand: 13.12.2026. Eingebaut in Geo-Check light 3.6.0 als Eingabe „Abschlagsfaktor“ mit Schalter „auto“ (Standard) und Info-Symbol mit den Referenzprojekten; eigene Werte 0,1 bis 1. Grafik der Projekte: [kollektor_abschlag.html](kollektor_abschlag.html)
 
 ## Prompt zum Einbauen
 
@@ -43,7 +43,7 @@ Stand: 13.12.2026. Eingebaut in Geo-Check light 3.6.1 als Eingabe „Abschlagsfa
 ## Bezugswerte des Werkzeugs (100 %)
 
 Potsdam (Zone 4), Sand, je Strang, Rechnung nach Handbuch Kap. 4.1.1 (1,2 kW × 134 ÷ 142,61) und 4.1.3 (237 kWh/m² × 7 m² × 1,2):
-0,90 kW Entzug, 1,13 kW Heizleistung, 1,59 MWh/a Entzug, 1,99 MWh/a Heizwärme, 7 m² Fläche (eine Ebene). Bis Geo-Check light 3.6.1 (vor der Umstellung auf die Handbuchformeln) waren es 0,94 kW, 1,17 kW und 1,66 MWh/a; die Anteile unten sind auf die neuen Werte umgerechnet (rund +4 %).
+0,90 kW Entzug, 1,13 kW Heizleistung, 1,59 MWh/a Entzug, 1,99 MWh/a Heizwärme, 7 m² Fläche (eine Ebene). Vor der Umstellung auf die Handbuchformeln (Entwicklungsstand 12.12.2026) waren es 0,94 kW, 1,17 kW und 1,66 MWh/a; die Anteile unten sind auf die neuen Werte umgerechnet (rund +4 %).
 
 Hinweis: Die Referenzwerte stehen nicht alle für denselben Standort und Boden; die Tabelle 7.1 schwankt je
 Klimazone um etwa ±15 %. Der Vergleich ist deshalb nur grob.
