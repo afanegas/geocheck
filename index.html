@@ -2889,7 +2889,9 @@
             setze('kollektorHeizwaerme', `${formatMWh(r.heizMWh)} MWh/a`);
             setze('kollektorVolumenstrom', `${(r.volumenstrom / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h`);
             const hinweise = kollektorHinweise(z, r, p);
-            box.replaceChildren(...hinweise.map(text => { const el = document.createElement('p'); el.textContent = text; return el; }));
+            // Der Hinweis zum Abschlagsfaktor steht nur in der App, nicht in den Exporten (dort unter den Annahmen).
+            box.replaceChildren(...hinweise.map(text => { const el = document.createElement('p'); el.textContent = text;
+                if (/Abschlagsfaktor/.test(text)) el.dataset.export = 'nein'; return el; }));
             box.classList.toggle('hidden', hinweise.length === 0);
         }
 
@@ -4557,7 +4559,7 @@
             ];
             const eingabeBox = document.getElementById("eingabeHinweis");
             const hinweise = (eingabeBox.classList.contains("hidden") ? []
-                : Array.from(eingabeBox.children).map((q) => q.textContent.trim()).filter(Boolean))
+                : Array.from(eingabeBox.children).filter((q) => q.dataset.export !== 'nein').map((q) => q.textContent.trim()).filter(Boolean))
                 .concat(t.hinweise);
             return { titel: "Grabenkollektor-Potenzial", legende: "Rote Linien: Kollektorstränge",
                 ort, projekt: opt.projektname || "", kennzahlen, ergebnisse, standort, parameter,
@@ -5050,7 +5052,7 @@
             ];
             const eingabeHinweisBox = document.getElementById('eingabeHinweis');
             const warnTexts = (eingabeHinweisBox.classList.contains('hidden') ? []
-                : Array.from(eingabeHinweisBox.children).map((p) => p.textContent.trim()).filter(Boolean))
+                : Array.from(eingabeHinweisBox.children).filter((p) => p.dataset.export !== 'nein').map((p) => p.textContent.trim()).filter(Boolean))
                 .concat(kollektor ? inhalt.standortHinweise : []);
             const auflagen = kollektor ? inhalt.fuss : (exportAuflagen ? `Auflagen laut Energieatlas Berlin: ${exportAuflagen}.` : '');
 
