@@ -59,11 +59,11 @@
   <div class="card">
     <h1>Je größer das Kollektorfeld, desto weniger Leistung je Strang</h1>
     <p class="sub">GeoCollect-Referenzen: Leistung bzw. Jahresarbeit je Strang im Verhältnis zum Werkzeugwert
-      (Potsdam, Sand: 0,94 kW Entzug, 1,17 kW Heizleistung, 1,66 MWh/a Entzug je Strang = 100 %).
+      (Potsdam, Sand, nach Handbuch Kap. 4.1.1/4.1.3: 0,90 kW Entzug, 1,13 kW Heizleistung, 1,59 MWh/a Entzug je Strang = 100 %).
       Hohle Symbole: Planung oder Sonderfall.</p>
     <div class="legend" id="legend"></div>
     <svg id="chart" viewBox="0 0 920 470" role="img" aria-label="Streudiagramm: Anzahl Stränge gegen Anteil am Werkzeugwert"></svg>
-    <p class="note">Winsen Jahresarbeit (300 Stränge, ca. 100 MWh/a = 20 %) ist nicht eingezeichnet: das Baugebiet war
+    <p class="note">Winsen Jahresarbeit (300 Stränge, ca. 100 MWh/a = 21 %) ist nicht eingezeichnet: das Baugebiet war
       vermutlich noch nicht voll bezogen. Quellen: GeoCollect-Referenzblätter 2025, GeoCollect-Präsentationen
       (Chemnitzer Energiedialog, Geotherm Offenburg, Forum Wärmepumpe), BWP-Referenz Winsen, Consulting Janssen,
       stadt+werk, Umweltbundesamt.</p>
@@ -76,20 +76,20 @@
 </div>
 <script>
 const DATA = [
-  { p: 'Hotel Hamburg', n: 37, e: 1, a: 95, art: 'leistung', angabe: '33 kW Entzug', je: '0,89 kW Entzug', lab: 'r' },
-  { p: 'Fitnessstudio Spelle', n: 40, e: 1, a: 85, art: 'leistung', angabe: '40 kW Heizleistung', je: '1,00 kW Heizleistung', lab: 'r' },
-  { p: 'Kita Bruchsal', n: 60, e: 2, a: 77, art: 'leistung', angabe: '54 kW Heizleistung', je: '0,90 kW Heizleistung', lab: 'r' },
-  { p: 'MFH Lüneburg (mit Energiezäunen)', n: 140, e: 1, a: 86, art: 'leistung', hohl: true, angabe: '2 × 70 kW Heizleistung, zusätzlich 2 × 40 kW Energiezäune', je: '1,00 kW Heizleistung', lab: 't' },
-  { p: 'Feuerwache Hamburg', n: 150, e: 2, a: 86, art: 'leistung', angabe: '150 kW Heizleistung', je: '1,00 kW Heizleistung', lab: 'r' },
-  { p: 'Altbausanierung', n: 180, e: 2, a: 71, art: 'leistung', angabe: '150 kW Heizlast', je: '0,83 kW Heizleistung', lab: 'r' },
-  { p: 'Winsen/Luhe', n: 300, e: 1, a: 53, art: 'leistung', angabe: '150 kW Entzug (180 kW Heizleistung = 51 %)', je: '0,50 kW Entzug', lab: 'b' },
-  { p: 'Netz 408 Stränge (Art unklar)', n: 408, e: null, a: 87, von: 78, bis: 97, art: 'unklar', angabe: '370 kW, Entzug oder Heizleistung unklar', je: '0,91 kW', lab: 'r' },
-  { p: 'Salzgitter-Tiede', n: 500, e: 2, a: 62, art: 'leistung', angabe: '360 kW Heizleistung', je: '0,72 kW Heizleistung', lab: 'r' },
-  { p: 'Berlin Maikäferpfad', n: 880, e: 1, a: 58, art: 'leistung', angabe: '477 kW Entzug', je: '0,54 kW Entzug', lab: 'l' },
-  { p: 'Berlin Maikäferpfad', n: 880, e: 1, a: 65, art: 'arbeit', angabe: '954,8 MWh/a Entzug', je: '1,09 MWh/a', lab: 'r' },
-  { p: 'Sportplatz-Beispiel (Planung)', n: 1710, e: 2, a: 60, art: 'leistung', hohl: true, angabe: '1,2 MW Wärmepumpenleistung', je: '0,70 kW Heizleistung', lab: 'b' },
-  { p: 'Sportplatz-Beispiel (Planung)', n: 1710, e: 2, a: 70, art: 'arbeit', hohl: true, angabe: 'knapp 2.000 MWh/a Entzug', je: '1,17 MWh/a', lab: 'r' },
-  { p: 'Chemnitz 34 ha, mit PVT (Planung)', n: 4833, e: null, a: 62, art: 'arbeit', hohl: true, angabe: '5.000 MWh/a Entzug', je: '1,03 MWh/a', lab: 'l' },
+  { p: 'Hotel Hamburg', n: 37, e: 1, a: 99, art: 'leistung', angabe: '33 kW Entzug', je: '0,89 kW Entzug', lab: 'r' },
+  { p: 'Fitnessstudio Spelle', n: 40, e: 1, a: 89, art: 'leistung', angabe: '40 kW Heizleistung', je: '1,00 kW Heizleistung', lab: 'r' },
+  { p: 'Kita Bruchsal', n: 60, e: 2, a: 80, art: 'leistung', angabe: '54 kW Heizleistung', je: '0,90 kW Heizleistung', lab: 'r' },
+  { p: 'MFH Lüneburg (mit Energiezäunen)', n: 140, e: 1, a: 89, art: 'leistung', hohl: true, angabe: '2 × 70 kW Heizleistung, zusätzlich 2 × 40 kW Energiezäune', je: '1,00 kW Heizleistung', lab: 't' },
+  { p: 'Feuerwache Hamburg', n: 150, e: 2, a: 89, art: 'leistung', angabe: '150 kW Heizleistung', je: '1,00 kW Heizleistung', lab: 'r' },
+  { p: 'Altbausanierung', n: 180, e: 2, a: 74, art: 'leistung', angabe: '150 kW Heizlast', je: '0,83 kW Heizleistung', lab: 'r' },
+  { p: 'Winsen/Luhe', n: 300, e: 1, a: 55, art: 'leistung', angabe: '150 kW Entzug (180 kW Heizleistung = 53 %)', je: '0,50 kW Entzug', lab: 'b' },
+  { p: 'Netz 408 Stränge (Art unklar)', n: 408, e: null, a: 90, von: 80, bis: 100, art: 'unklar', angabe: '370 kW, Entzug oder Heizleistung unklar', je: '0,91 kW', lab: 'r' },
+  { p: 'Salzgitter-Tiede', n: 500, e: 2, a: 64, art: 'leistung', angabe: '360 kW Heizleistung', je: '0,72 kW Heizleistung', lab: 'r' },
+  { p: 'Berlin Maikäferpfad', n: 880, e: 1, a: 60, art: 'leistung', angabe: '477 kW Entzug', je: '0,54 kW Entzug', lab: 'l' },
+  { p: 'Berlin Maikäferpfad', n: 880, e: 1, a: 68, art: 'arbeit', angabe: '954,8 MWh/a Entzug', je: '1,09 MWh/a', lab: 'r' },
+  { p: 'Sportplatz-Beispiel (Planung)', n: 1710, e: 2, a: 62, art: 'leistung', hohl: true, angabe: '1,2 MW Wärmepumpenleistung', je: '0,70 kW Heizleistung', lab: 'b' },
+  { p: 'Sportplatz-Beispiel (Planung)', n: 1710, e: 2, a: 73, art: 'arbeit', hohl: true, angabe: 'knapp 2.000 MWh/a Entzug', je: '1,17 MWh/a', lab: 'r' },
+  { p: 'Chemnitz 34 ha, mit PVT (Planung)', n: 4833, e: null, a: 65, art: 'arbeit', hohl: true, angabe: '5.000 MWh/a Entzug', je: '1,03 MWh/a', lab: 'l' },
 ];
 const SERIEN = {
   l1: { name: 'Leistung, 1 Ebene', farbe: 'var(--s1)', form: 'kreis' },

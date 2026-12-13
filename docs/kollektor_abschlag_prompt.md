@@ -23,7 +23,7 @@ Stand: 13.12.2026. Eingebaut in Geo-Check light 3.6.1 als Eingabe „Abschlagsfa
 >    (Referenzen: bis 50 Stränge wie Handbuch, ab 300 Strängen rund 60 %).“
 > 3. Hinweis unter den Ergebnissen bei n > 50: „Für große Felder rechnet das Werkzeug mit X % der Tabellenwerte.
 >    Ausgeführte GeoCollect-Anlagen mit 300 und mehr Strängen (z. B. Winsen, Salzgitter-Tiede, Berlin
->    Maikäferpfad) liegen bei 53–65 % der Handbuchwerte je Strang.“
+>    Maikäferpfad) liegen bei 53–68 % der Handbuchwerte je Strang.“
 > 4. Export: PDF (Ergebnisse oder Parameter), PNG (Sub-Text bei Entzugsleistung) und GeoJSON
 >    (`kollektor.abschlag`) nennen den Faktor. Import rechnet ihn aus der Strangzahl neu.
 > 5. Hilfetext „Grabenkollektor“ um einen Satz zum Abschlag und zur Quelle ergänzen.
@@ -42,8 +42,8 @@ Stand: 13.12.2026. Eingebaut in Geo-Check light 3.6.1 als Eingabe „Abschlagsfa
 
 ## Bezugswerte des Werkzeugs (100 %)
 
-Potsdam (Zone 4), Sand, je Strang: 0,94 kW Entzug (bei 1.800 h 0,92 kW), 1,17 kW Heizleistung,
-1,66 MWh/a Entzug, 2,07 MWh/a Heizwärme, 7 m² Fläche (eine Ebene).
+Potsdam (Zone 4), Sand, je Strang, Rechnung nach Handbuch Kap. 4.1.1 (1,2 kW × 134 ÷ 142,61) und 4.1.3 (237 kWh/m² × 7 m² × 1,2):
+0,90 kW Entzug, 1,13 kW Heizleistung, 1,59 MWh/a Entzug, 1,99 MWh/a Heizwärme, 7 m² Fläche (eine Ebene). Bis Geo-Check light 3.6.1 (vor der Umstellung auf die Handbuchformeln) waren es 0,94 kW, 1,17 kW und 1,66 MWh/a; die Anteile unten sind auf die neuen Werte umgerechnet (rund +4 %).
 
 Hinweis: Die Referenzwerte stehen nicht alle für denselben Standort und Boden; die Tabelle 7.1 schwankt je
 Klimazone um etwa ±15 %. Der Vergleich ist deshalb nur grob.
@@ -54,26 +54,26 @@ Klimazone um etwa ±15 %. Der Vergleich ist deshalb nur grob.
 
 | Projekt | Stränge | Ebenen | Fläche | Angabe | je Strang | Anteil | Quelle |
 |---|---|---|---|---|---|---|---|
-| Boardinghaus Hamburg-St. Pauli | 37 (370 Kollektoren) | 1 | 259 m² | 33 kW Entzug, WP 40 kW, JAZ 4,5, 1.085 m² beheizt | 0,89 kW Entzug | 95 % | GeoCollect-Referenzblatt „Hotel Hamburg“ (250728), [geocollect.de/referenzen](https://www.geocollect.de/referenzen) |
-| Fitnessstudio MatrixFit, Spelle | 40 (400) | 1 | ca. 400 m² | 40 kW Heizleistung, JAZ 5,2, 1.230 m² beheizt | 1,00 kW Heizleistung | 85 % | Referenzblatt „Fitnessstudio Spelle“ (250704), [Pressemitteilung 2021](https://www.geocollect.de/Presse/GC-PM_2021-05-25_Fit-fuer-eine-klimagerechte-Zukunft-Matrixfit-GeoCollect.pdf) |
-| Kita Bruchsal-Heidelsheim | 60 (600) | 2 | 280 m² | 54 kW Heizleistung, 44,9 kW Kühlung, JAZ 4,96, 1.758 m² beheizt | 0,90 kW Heizleistung | 77 % | Referenzblatt „Kita Bruchsal-Heidelsheim“ (250625), [geocollect.de/referenzen](https://www.geocollect.de/referenzen) |
-| 2 MFH Lüneburg, Bj. 1962, 44 Wohnungen | 140 (2 × 70) | 1 laut Referenzblatt, 2 laut Präsentation | 2 × 530 m² | 2 × 70 kW Heizleistung, dazu 2 × 40 kW Energiezäune, JAZ 4,5, 2.919 m², 295 MWh/a Bedarf | 1,00 kW Heizleistung | 86 % (Sonderfall: hybrid, Pendelspeicher) | Referenzblatt „MFH Lüneburg“ (250710), [Umweltbundesamt](https://www.umweltbundesamt.de/100-prozent-erneuerbare-waerme-fuer-lueneburger), [Präsentation Geotherm Offenburg](https://www.geotherm-offenburg.de//sites/geotherm-offenburg.de/files/media_document/2024-03/Tag%201_K2_14_50%20Uhr_Frotscher.pdf) |
-| Feuer- und Rettungswache Hamburg-Finkenwerder | 150 (1.500) | 2 | 450 m² | 150 kW Heizleistung (ca. 65 % der Höchstlast), 130 kW Kühlung, JAZ ca. 5, ca. 6.000 m² | 1,00 kW Heizleistung | 86 % | Referenzblatt „Feuer- und Rettungswache HH“ (250731), [geocollect.de/referenzen](https://www.geocollect.de/referenzen) |
-| Altbausanierung (Ort nicht genannt) | 180 | 2 (1,5 und 2,5 m) | – | 150 kW Heizlast, JAZ 4,7 | 0,83 kW Heizleistung | 71 % | [Präsentation Chemnitzer Energiedialog](https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf) |
-| Kaltes Nahwärmenetz Winsen/Luhe | 300 (3.000) | 1 | 2.220 m² | 150 kW Entzug, 180 kW Heizleistung (B0/W35), JAZ ca. 5, 10.080 m² beheizt, 21 EFH, 12 DH, 5 RH à 3, 2 MFH | 0,50 kW Entzug / 0,60 kW Heizleistung | 53 % / 51 % | Referenzblatt „Kaltes Nahwärmenetz Winsen/Luhe“ (250728), [BWP-Referenz](https://www.waermepumpe.de/verband/referenzobjekte/kaltes-nahwaermenetz-mit-oberflaechennaher-geothermie-in-winsen/) |
-| Kaltes Nahwärmenetz (Ort nicht genannt) | 408 | ? | – | 370 kW (Entzug oder Heizleistung unklar) | 0,91 kW | 78–97 % (unklar) | [Präsentation Geotherm Offenburg](https://www.geotherm-offenburg.de//sites/geotherm-offenburg.de/files/media_document/2024-03/Tag%201_K2_14_50%20Uhr_Frotscher.pdf), [Kurzpräsentation Quartierslösungen](https://www.waermepumpe.de/fileadmin/user_upload/bwp_service/Forum_Waermepumpe/Praesentationen/Vortraege_19._Forum_Waermepumpe/Tag_2/GeoCollect_-_Kurzpraesentation_GeoCollect_Quartiersloesungen.pdf) |
-| Kaltes Nahwärmenetz Salzgitter-Tiede (größte gebaute Anlage, Stand 1. Hj. 2025) | 500 (5.000) | 2 (1,5 und 3,0 m), 2 Felder | 1.750 m² | 360 kW Heizleistung (B0/W35), JAZ 4,8, 51 WE | 0,72 kW Heizleistung | 62 % | Referenzblatt „Kaltes Nahwärmenetz Salzgitter-Tiede“ (250625), [geocollect.de/referenzen](https://www.geocollect.de/referenzen) |
-| Berlin, Maikäferpfad (Sportplatz Reinfelder Schule, 3 Schulgebäude und Turnhalle) | 880 (8.800) | 1 (1,5 m) | – (Sportplatz) | 477 kW Entzug, 9.879 m² angeschlossen | 0,54 kW Entzug | 58 % | [Consulting Janssen](https://consulting-janssen.de/projekte/477-kilowatt-kalte-nahwaerme-aus-8-800-erdwaermekollektoren-fuer-drei-schulen-und-eine-turnhalle/), [entwicklungsstadt.de](https://www.entwicklungsstadt.de/erdwaerme-unter-dem-spielfeld-wie-berlin-einen-fussballplatz-zur-energiequelle-macht/), [stadt+werk](https://www.stadt-und-werk.de/k21-meldungen/kicken-und-waermen/) |
-| Sportplatz-Beispiel 100 × 70 m (Planung) | 1.710 (930 oben, 780 unten) | 2 (1,5 und 2,5 m) | ca. 7.000 m² | 1,2 MW Wärmepumpenleistung, JAZ 3,0 bei 90 °C | 0,70 kW Heizleistung | 60 % (Planung) | [Präsentation Chemnitzer Energiedialog](https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf) |
+| Boardinghaus Hamburg-St. Pauli | 37 (370 Kollektoren) | 1 | 259 m² | 33 kW Entzug, WP 40 kW, JAZ 4,5, 1.085 m² beheizt | 0,89 kW Entzug | 99 % | GeoCollect-Referenzblatt „Hotel Hamburg“ (250728), [geocollect.de/referenzen](https://www.geocollect.de/referenzen) |
+| Fitnessstudio MatrixFit, Spelle | 40 (400) | 1 | ca. 400 m² | 40 kW Heizleistung, JAZ 5,2, 1.230 m² beheizt | 1,00 kW Heizleistung | 89 % | Referenzblatt „Fitnessstudio Spelle“ (250704), [Pressemitteilung 2021](https://www.geocollect.de/Presse/GC-PM_2021-05-25_Fit-fuer-eine-klimagerechte-Zukunft-Matrixfit-GeoCollect.pdf) |
+| Kita Bruchsal-Heidelsheim | 60 (600) | 2 | 280 m² | 54 kW Heizleistung, 44,9 kW Kühlung, JAZ 4,96, 1.758 m² beheizt | 0,90 kW Heizleistung | 80 % | Referenzblatt „Kita Bruchsal-Heidelsheim“ (250625), [geocollect.de/referenzen](https://www.geocollect.de/referenzen) |
+| 2 MFH Lüneburg, Bj. 1962, 44 Wohnungen | 140 (2 × 70) | 1 laut Referenzblatt, 2 laut Präsentation | 2 × 530 m² | 2 × 70 kW Heizleistung, dazu 2 × 40 kW Energiezäune, JAZ 4,5, 2.919 m², 295 MWh/a Bedarf | 1,00 kW Heizleistung | 89 % (Sonderfall: hybrid, Pendelspeicher) | Referenzblatt „MFH Lüneburg“ (250710), [Umweltbundesamt](https://www.umweltbundesamt.de/100-prozent-erneuerbare-waerme-fuer-lueneburger), [Präsentation Geotherm Offenburg](https://www.geotherm-offenburg.de//sites/geotherm-offenburg.de/files/media_document/2024-03/Tag%201_K2_14_50%20Uhr_Frotscher.pdf) |
+| Feuer- und Rettungswache Hamburg-Finkenwerder | 150 (1.500) | 2 | 450 m² | 150 kW Heizleistung (ca. 65 % der Höchstlast), 130 kW Kühlung, JAZ ca. 5, ca. 6.000 m² | 1,00 kW Heizleistung | 89 % | Referenzblatt „Feuer- und Rettungswache HH“ (250731), [geocollect.de/referenzen](https://www.geocollect.de/referenzen) |
+| Altbausanierung (Ort nicht genannt) | 180 | 2 (1,5 und 2,5 m) | – | 150 kW Heizlast, JAZ 4,7 | 0,83 kW Heizleistung | 74 % | [Präsentation Chemnitzer Energiedialog](https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf) |
+| Kaltes Nahwärmenetz Winsen/Luhe | 300 (3.000) | 1 | 2.220 m² | 150 kW Entzug, 180 kW Heizleistung (B0/W35), JAZ ca. 5, 10.080 m² beheizt, 21 EFH, 12 DH, 5 RH à 3, 2 MFH | 0,50 kW Entzug / 0,60 kW Heizleistung | 55 % / 53 % | Referenzblatt „Kaltes Nahwärmenetz Winsen/Luhe“ (250728), [BWP-Referenz](https://www.waermepumpe.de/verband/referenzobjekte/kaltes-nahwaermenetz-mit-oberflaechennaher-geothermie-in-winsen/) |
+| Kaltes Nahwärmenetz (Ort nicht genannt) | 408 | ? | – | 370 kW (Entzug oder Heizleistung unklar) | 0,91 kW | 80–100 % (unklar) | [Präsentation Geotherm Offenburg](https://www.geotherm-offenburg.de//sites/geotherm-offenburg.de/files/media_document/2024-03/Tag%201_K2_14_50%20Uhr_Frotscher.pdf), [Kurzpräsentation Quartierslösungen](https://www.waermepumpe.de/fileadmin/user_upload/bwp_service/Forum_Waermepumpe/Praesentationen/Vortraege_19._Forum_Waermepumpe/Tag_2/GeoCollect_-_Kurzpraesentation_GeoCollect_Quartiersloesungen.pdf) |
+| Kaltes Nahwärmenetz Salzgitter-Tiede (größte gebaute Anlage, Stand 1. Hj. 2025) | 500 (5.000) | 2 (1,5 und 3,0 m), 2 Felder | 1.750 m² | 360 kW Heizleistung (B0/W35), JAZ 4,8, 51 WE | 0,72 kW Heizleistung | 64 % | Referenzblatt „Kaltes Nahwärmenetz Salzgitter-Tiede“ (250625), [geocollect.de/referenzen](https://www.geocollect.de/referenzen) |
+| Berlin, Maikäferpfad (Sportplatz Reinfelder Schule, 3 Schulgebäude und Turnhalle) | 880 (8.800) | 1 (1,5 m) | – (Sportplatz) | 477 kW Entzug, 9.879 m² angeschlossen | 0,54 kW Entzug | 60 % | [Consulting Janssen](https://consulting-janssen.de/projekte/477-kilowatt-kalte-nahwaerme-aus-8-800-erdwaermekollektoren-fuer-drei-schulen-und-eine-turnhalle/), [entwicklungsstadt.de](https://www.entwicklungsstadt.de/erdwaerme-unter-dem-spielfeld-wie-berlin-einen-fussballplatz-zur-energiequelle-macht/), [stadt+werk](https://www.stadt-und-werk.de/k21-meldungen/kicken-und-waermen/) |
+| Sportplatz-Beispiel 100 × 70 m (Planung) | 1.710 (930 oben, 780 unten) | 2 (1,5 und 2,5 m) | ca. 7.000 m² | 1,2 MW Wärmepumpenleistung, JAZ 3,0 bei 90 °C | 0,70 kW Heizleistung | 62 % (Planung) | [Präsentation Chemnitzer Energiedialog](https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf) |
 
 ### Jahresarbeit
 
 | Projekt | Stränge | Angabe | je Strang | Anteil | Quelle |
 |---|---|---|---|---|---|
-| Berlin, Maikäferpfad | 880 | 954,8 MWh/a Entzugsarbeit (= 2.000 Volllaststunden), ersetzt 1,23 GWh Erdgas | 1,09 MWh/a | 65 % | [Consulting Janssen](https://consulting-janssen.de/projekte/477-kilowatt-kalte-nahwaerme-aus-8-800-erdwaermekollektoren-fuer-drei-schulen-und-eine-turnhalle/) |
-| Sportplatz-Beispiel (Planung) | 1.710 | knapp 2.000 MWh/a Entzugsarbeit | 1,17 MWh/a | 70 % (Planung) | [Präsentation Chemnitzer Energiedialog](https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf) |
-| Feld 34 ha mit PVT (Planung) | 4.833 | 5.000 MWh/a Entzugsarbeit, WP 3,1 MW, PVT 6,8 MWp | 1,03 MWh/a | 62 % (Planung, hybrid) | [Präsentation Chemnitzer Energiedialog](https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf) |
-| Winsen/Luhe | 300 | „etwa 100 MWh“ aus dem Verteilnetz | 0,33 MWh/a | 20 % (nicht verwendet: Gebiet vermutlich noch nicht voll bezogen) | [BWP-Referenz](https://www.waermepumpe.de/verband/referenzobjekte/kaltes-nahwaermenetz-mit-oberflaechennaher-geothermie-in-winsen/) |
+| Berlin, Maikäferpfad | 880 | 954,8 MWh/a Entzugsarbeit (= 2.000 Volllaststunden), ersetzt 1,23 GWh Erdgas | 1,09 MWh/a | 68 % | [Consulting Janssen](https://consulting-janssen.de/projekte/477-kilowatt-kalte-nahwaerme-aus-8-800-erdwaermekollektoren-fuer-drei-schulen-und-eine-turnhalle/) |
+| Sportplatz-Beispiel (Planung) | 1.710 | knapp 2.000 MWh/a Entzugsarbeit | 1,17 MWh/a | 73 % (Planung) | [Präsentation Chemnitzer Energiedialog](https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf) |
+| Feld 34 ha mit PVT (Planung) | 4.833 | 5.000 MWh/a Entzugsarbeit, WP 3,1 MW, PVT 6,8 MWp | 1,03 MWh/a | 65 % (Planung, hybrid) | [Präsentation Chemnitzer Energiedialog](https://d2vw8mc5mcb3gm.cloudfront.net/fileadmin/chemnitz/media/unsere-stadt/umwelt/veranstaltungen/250127_Energiedialog/7_GeoCollect_Chemnitzer_Energiedialog.pdf) |
+| Winsen/Luhe | 300 | „etwa 100 MWh“ aus dem Verteilnetz | 0,33 MWh/a | 21 % (nicht verwendet: Gebiet vermutlich noch nicht voll bezogen) | [BWP-Referenz](https://www.waermepumpe.de/verband/referenzobjekte/kaltes-nahwaermenetz-mit-oberflaechennaher-geothermie-in-winsen/) |
 
 ### Ohne verwertbare Leistung
 
@@ -97,16 +97,16 @@ Klimazone um etwa ±15 %. Der Vergleich ist deshalb nur grob.
 
 | Projekt | Stränge | Referenz | Formel |
 |---|---|---|---|
-| Hotel Hamburg | 37 | 95 % | 100 % |
-| Fitnessstudio Spelle | 40 | 85 % | 100 % |
-| Kita Bruchsal (2 Ebenen) | 60 | 77 % | 96 % |
-| MFH Lüneburg (hybrid) | 140 | 86 % | 77 % |
-| Feuerwache Hamburg | 150 | 86 % | 75 % |
-| Altbausanierung | 180 | 71 % | 71 % |
-| Winsen | 300 | 53 % | 60 % |
-| Salzgitter-Tiede | 500 | 62 % | 60 % |
-| Maikäferpfad | 880 | 58 % (Leistung), 65 % (Arbeit) | 60 % |
-| Sportplatz-Beispiel | 1.710 | 60 % / 70 % | 60 % |
+| Hotel Hamburg | 37 | 99 % | 100 % |
+| Fitnessstudio Spelle | 40 | 89 % | 100 % |
+| Kita Bruchsal (2 Ebenen) | 60 | 80 % | 96 % |
+| MFH Lüneburg (hybrid) | 140 | 89 % | 77 % |
+| Feuerwache Hamburg | 150 | 89 % | 75 % |
+| Altbausanierung | 180 | 74 % | 71 % |
+| Winsen | 300 | 55 % | 60 % |
+| Salzgitter-Tiede | 500 | 64 % | 60 % |
+| Maikäferpfad | 880 | 60 % (Leistung), 68 % (Arbeit) | 60 % |
+| Sportplatz-Beispiel | 1.710 | 62 % / 73 % | 60 % |
 
 Die Referenzblätter (Dateinamen 2506xx–2507xx, z. B. `250728_Referenz_GeoCollect_Kaltes_Nahwaermenetz_Winsen_Luhe.pdf`)
 stammen von GeoCollect und wurden als PDF bereitgestellt. Sie sind vermutlich über
