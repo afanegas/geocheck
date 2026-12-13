@@ -14,7 +14,7 @@ iii. **Advanced Map Layers**: Switch between standard maps, satellite imagery, a
 
 iv. **Data Integration & Export**: Import/Export GeoJSON data for GIS compatibility and generate PDF reports of the calculations.
 
-v. **Trench Collector Mode (GeoCollect)**: Switch from boreholes to horizontal trench collectors ("Grabenkollektor"). The tool lays out collector strands (10 modules, 7 m², 0.7 m row spacing) in the usable area, estimates extraction and heating capacity from the manufacturer's performance table (climate zone, soil type, SPF 5), and shows water protection areas and groundwater depth for Berlin sites.
+v. **Trench Collector Mode (GeoCollect)**: Switch from boreholes to horizontal trench collectors ("Grabenkollektor"). The tool lays out collector strands (10 modules, 7 m², 0.7 m row spacing) in the usable area, estimates extraction and heating capacity from the manufacturer's performance table (climate zone, soil type, SPF 5) with a field-size reduction factor (auto from the strand count, based on built GeoCollect projects, or entered manually), and shows water protection areas and groundwater depth for Berlin sites.
 
 vi. **Companion Integration**: Seamlessly transition to Geo-Check-Companion for more detailed site calculations.
 

@@ -1,6 +1,6 @@
 # Abschlag nach Feldgröße für den Grabenkollektor (GeoCollect)
 
-Stand: 12.12.2026. Noch nicht eingebaut. Grafik der Projekte: [kollektor_abschlag.html](kollektor_abschlag.html)
+Stand: 13.12.2026. Eingebaut in Geo-Check light 3.6.1 als Eingabe „Abschlagsfaktor“ mit Schalter „auto“ (Standard) und Info-Symbol mit den Referenzprojekten; eigene Werte 0,1 bis 1. Grafik der Projekte: [kollektor_abschlag.html](kollektor_abschlag.html)
 
 ## Prompt zum Einbauen
 

@@ -97,7 +97,7 @@ const SERIEN = {
   ar: { name: 'Jahresarbeit', farbe: 'var(--s3)', form: 'dreieck' },
 };
 const serie = d => d.art === 'arbeit' ? 'ar' : (d.e === 2 ? 'l2' : 'l1');
-const faktor = n => n <= 50 ? 90 : n >= 300 ? 60 : 90 - 30 * Math.log(n / 50) / Math.log(6);
+const faktor = n => n <= 50 ? 100 : n >= 300 ? 60 : 100 - 40 * Math.log(n / 50) / Math.log(6);
 
 const W = 920, H = 470, M = { l: 56, r: 24, t: 12, b: 48 };
 const xmin = 30, xmax = 6000, ymin = 40, ymax = 100;
@@ -124,7 +124,7 @@ el('text', { x: 14, y: (M.t + H - M.b) / 2, 'text-anchor': 'middle', class: 'axt
 el('line', { x1: M.l, x2: W - M.r, y1: Y(100), y2: Y(100), stroke: 'var(--axis)', 'stroke-width': 1 });
 const pts = []; for (let i = 0; i <= 200; i++) { const n = xmin * Math.pow(xmax / xmin, i / 200); pts.push(`${X(n).toFixed(1)},${Y(faktor(n)).toFixed(1)}`); }
 el('polyline', { points: pts.join(' '), fill: 'none', stroke: 'var(--text-secondary)', 'stroke-width': 2, 'stroke-dasharray': '6 4' });
-el('text', { x: X(31), y: Y(90) - 8, 'text-anchor': 'start', class: 'lbl2' }, svg, 'Vorschlag Abschlag');
+el('text', { x: X(31), y: Y(100) - 8, 'text-anchor': 'start', class: 'lbl2' }, svg, 'Abschlagsfaktor auto');
 
 // Marker
 const marker = (d, x, y, farbe, hohl) => {
@@ -137,7 +137,7 @@ const marker = (d, x, y, farbe, hohl) => {
 const tip = document.getElementById('tip');
 const zeigeTip = (d, ev) => {
   tip.innerHTML = `<b>${d.p}</b><br>${d.n.toLocaleString('de-DE')} Stränge${d.e ? ', ' + d.e + (d.e === 1 ? ' Ebene' : ' Ebenen') : ''}<br>` +
-    `${d.angabe}<br>je Strang: ${d.je}<br>Anteil: <b>${d.von ? d.von + '–' + d.bis : d.a} %</b> · Vorschlag: ${Math.round(faktor(d.n))} %`;
+    `${d.angabe}<br>je Strang: ${d.je}<br>Anteil: <b>${d.von ? d.von + '–' + d.bis : d.a} %</b> · auto: ${Math.round(faktor(d.n))} %`;
   tip.style.opacity = 1;
   const r = tip.getBoundingClientRect();
   let left = ev.clientX + 14, top = ev.clientY + 14;
@@ -176,7 +176,7 @@ const sym = (form, farbe, hohl) => {
 };
 leg.innerHTML = Object.values(SERIEN).map(s => `<span>${sym(s.form, s.farbe)}${s.name}</span>`).join('') +
   `<span>${sym('unklar', 'var(--text-secondary)')}Art unklar (Spanne)</span>` +
-  `<span>${sym('strich', 'var(--text-secondary)')}Vorschlag: 90 % bis 50 Stränge, 60 % ab 300</span>`;
+  `<span>${sym('strich', 'var(--text-secondary)')}Abschlagsfaktor auto (Geo-Check light 3.6.1): 100 % bis 50 Stränge, 60 % ab 300</span>`;
 
 // Tabelle
 const tb = document.querySelector('#tabelle tbody');
