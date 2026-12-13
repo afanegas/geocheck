@@ -831,12 +831,6 @@
                     </p>
                     <div id="kollektorStandortHinweis" role="status" data-nur="kollektor"
                         class="verfahren-aus hidden text-xs leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 space-y-1"></div>
-                    <p id="kollektorHandbuch" data-nur="kollektor" class="verfahren-aus text-xs leading-relaxed text-zinc-500">
-                        <span class="font-semibold text-zinc-700 block mb-0.5">Laut Handbuch</span>
-                        Keine Überbauung (Ausnahme: versickerungsfähiges Pflaster). Verteilerschacht höchstens 20 m vom Haus.
-                        Anbindeleitungen Verteiler–Stränge höchstens 50 m (bis 250 m mit 32-mm-Rohr).
-                        <span class="block mt-1">Kennwerte: GeoCollect, Planungs- und Installationshandbuch (Leistungstabelle, Anlage 7.1).</span>
-                    </p>
                 </div>
             </div>
 
@@ -2705,10 +2699,6 @@
             };
         }
 
-        const KOLLEKTOR_HANDBUCH_TEXT = 'Laut Handbuch: keine Überbauung der Kollektorfläche (Ausnahme: versickerungsfähiges Pflaster); ' +
-            'Verteilerschacht höchstens 20 m vom Haus; Anbindeleitungen Verteiler–Stränge höchstens 50 m (bis 250 m mit 32-mm-Rohr). ' +
-            'Kennwerte: GeoCollect, Planungs- und Installationshandbuch (Leistungstabelle, Anlage 7.1).';
-
         const KOLLEKTOR_LINIE = { color: '#ef4444', weight: 1.5, opacity: 0.95, interactive: false };
 
         // Stränge in der nutzbaren Fläche anordnen und als Linien zeichnen (eine Linie je Strang).
@@ -4568,8 +4558,7 @@
             const eingabeBox = document.getElementById("eingabeHinweis");
             const hinweise = (eingabeBox.classList.contains("hidden") ? []
                 : Array.from(eingabeBox.children).map((q) => q.textContent.trim()).filter(Boolean))
-                .concat(t.hinweise)
-                .concat([KOLLEKTOR_HANDBUCH_TEXT]);
+                .concat(t.hinweise);
             return { titel: "Grabenkollektor-Potenzial", legende: "Rote Linien: Kollektorstränge",
                 ort, projekt: opt.projektname || "", kennzahlen, ergebnisse, standort, parameter,
                 einschraenkung: "", auflage: "", hinweise, sz: null };
@@ -5016,7 +5005,7 @@
                     ['Abstand Bäume', exportNumber('bäumeAbstand') + ' m' + (kronenAn() ? ' (Krone)' : '')],
                 ],
                 standortHinweise: t.hinweise,
-                fuss: KOLLEKTOR_HANDBUCH_TEXT,
+                fuss: '',
             };
         }
 
