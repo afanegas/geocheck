@@ -794,12 +794,6 @@
                         <span>Jährliche Heizwärme</span>
                         <span class="font-mono text-zinc-900">– MWh/a</span>
                     </div>
-                    <div id="kollektorVolumenstrom" data-nur="kollektor"
-                        class="verfahren-aus flex justify-between items-center py-1 border-b border-zinc-100 last:border-0"
-                        title="Quellseitiger Volumenstrom: 300 l/h je Strang bei 3 K Spreizung (Handbuch Kap. 4.1.2).">
-                        <span>Volumenstrom Sole</span>
-                        <span class="font-mono text-zinc-900">– m³/h</span>
-                    </div>
                 </div>
                 <div id="eingabeHinweis" role="status"
                     class="hidden text-xs leading-relaxed text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2 space-y-1"></div>
@@ -983,7 +977,8 @@
 ## Version 3.6.1 (13.12.2026)
 
 - Grabenkollektor: neuer Abschlagsfaktor nach Feldgröße. Auf „auto“ (Standard) bis 50 Stränge 1,00 wie im Handbuch, ab 300 Strängen 0,60, dazwischen gleitend; eigene Werte von 0,1 bis 1 möglich.
-- Der Faktor mindert Entzugsleistung, Heizleistung und Jahreswerte, nicht die Strangzahl und den Volumenstrom.
+- Der Faktor mindert Entzugsleistung, Heizleistung und Jahreswerte, nicht die Strangzahl.
+- Der Volumenstrom der Sole wird nicht mehr angezeigt.
 - Das Info-Symbol am Abschlagsfaktor erläutert ihn und listet die Referenzprojekte mit Werten und Quellen.
 - PDF, PNG und GeoJSON nennen den Faktor; der Import übernimmt ihn.
 
@@ -1079,7 +1074,7 @@
     </div>
     <div class="space-y-1">
         <h3 class="font-bold text-zinc-900 flex items-center gap-2">〰️ Grabenkollektor (GeoCollect)</h3>
-        <p class="text-sm text-zinc-600 leading-relaxed">Unter „Verfahren“ schalten Sie zwischen Erdwärmesonden und Grabenkollektor um; die gezeichneten Flächen bleiben erhalten, es wird jeweils nur das aktive Verfahren berechnet. Im Kollektormodus werden die Stränge (je 10 Module, 7 m²) geometrisch in der nutzbaren Fläche angeordnet: Reihenabstand 0,7 m, Verlegeschema „5 m, U-förmig“ (zwei Reihen à 5 m) oder „10 m, gerade“ (eine Reihe). Das Werkzeug probiert mehrere Richtungen und nimmt die mit den meisten Strängen. Zur Kontrolle wird zusätzlich die nutzbare Fläche ÷ 7 m² angezeigt; liegt die Anzahl deutlich darunter, ist die Fläche schmal oder verwinkelt. Die Entzugsleistung je m² und die Jahresarbeit stammen aus der Leistungstabelle des Herstellers (Planungs- und Installationshandbuch, Anlage 7.1) für die gewählte Klimazone (Standard: Potsdam) und Bodenart (Standard: Sand, typisch für Berlin). Gerechnet wird mit dem kleineren Wert aus Tabellenleistung und Jahresarbeit ÷ Volllaststunden; die Tabellenwerte entsprechen rund 1.770 Volllaststunden (Potsdam, Sand). Die Heizleistung folgt aus der festen Jahresarbeitszahl 5 (Entzugsleistung × 5/4), der Volumenstrom aus 300 l/h je Strang. Der Abschlagsfaktor mindert Entzugsleistung, Heizleistung und Jahreswerte für große Felder: Auf „auto“ (Standard) gilt bis 50 Stränge 1,00 wie im Handbuch, ab 300 Strängen 0,60, dazwischen ein gleitender Übergang. Abgeleitet ist er aus ausgeführten GeoCollect-Projekten, die je Strang mit weniger Leistung geplant wurden; das Info-Symbol neben dem Feld zeigt die Projekte mit Werten und Quellen. Eine eigene Eingabe (0,1 bis 1) schaltet „auto“ aus. Abstände: zu Gebäuden 1 m wie im Handbuch, zu Bäumen wie bei den Sonden. In Berlin werden zusätzlich Wasserschutzgebiete (Geoportal Berlin) und der Grundwasserflurabstand (Umweltatlas 2020, mittlerer Stand) abgefragt. Wasserschutzgebiete schließen die Fläche nicht aus; der Hinweis nennt, was das Handbuch dazu sagt (es entscheidet die Untere Wasserbehörde). Zum Flurabstand erscheinen die Hinweise des Handbuchs: unter 1,5 m Auslegung auf −6 °C (Kap. 2.3), unter 2,5 m kann der Abstand zwischen Kollektor-Unterkante (1,5 m) und höchstem Grundwasserstand unter 1 m liegen (Anlage 7.7), im Wasserschutzgebiet unter 3,5 m ggf. Bentonit-Sperrschicht (Kap. 4.7). Gefälle und Kosten werden nicht berücksichtigt.</p>
+        <p class="text-sm text-zinc-600 leading-relaxed">Unter „Verfahren“ schalten Sie zwischen Erdwärmesonden und Grabenkollektor um; die gezeichneten Flächen bleiben erhalten, es wird jeweils nur das aktive Verfahren berechnet. Im Kollektormodus werden die Stränge (je 10 Module, 7 m²) geometrisch in der nutzbaren Fläche angeordnet: Reihenabstand 0,7 m, Verlegeschema „5 m, U-förmig“ (zwei Reihen à 5 m) oder „10 m, gerade“ (eine Reihe). Das Werkzeug probiert mehrere Richtungen und nimmt die mit den meisten Strängen. Zur Kontrolle wird zusätzlich die nutzbare Fläche ÷ 7 m² angezeigt; liegt die Anzahl deutlich darunter, ist die Fläche schmal oder verwinkelt. Die Entzugsleistung je m² und die Jahresarbeit stammen aus der Leistungstabelle des Herstellers (Planungs- und Installationshandbuch, Anlage 7.1) für die gewählte Klimazone (Standard: Potsdam) und Bodenart (Standard: Sand, typisch für Berlin). Gerechnet wird mit dem kleineren Wert aus Tabellenleistung und Jahresarbeit ÷ Volllaststunden; die Tabellenwerte entsprechen rund 1.770 Volllaststunden (Potsdam, Sand). Die Heizleistung folgt aus der festen Jahresarbeitszahl 5 (Entzugsleistung × 5/4). Der Abschlagsfaktor mindert Entzugsleistung, Heizleistung und Jahreswerte für große Felder: Auf „auto“ (Standard) gilt bis 50 Stränge 1,00 wie im Handbuch, ab 300 Strängen 0,60, dazwischen ein gleitender Übergang. Abgeleitet ist er aus ausgeführten GeoCollect-Projekten, die je Strang mit weniger Leistung geplant wurden; das Info-Symbol neben dem Feld zeigt die Projekte mit Werten und Quellen. Eine eigene Eingabe (0,1 bis 1) schaltet „auto“ aus. Abstände: zu Gebäuden 1 m wie im Handbuch, zu Bäumen wie bei den Sonden. In Berlin werden zusätzlich Wasserschutzgebiete (Geoportal Berlin) und der Grundwasserflurabstand (Umweltatlas 2020, mittlerer Stand) abgefragt. Wasserschutzgebiete schließen die Fläche nicht aus; der Hinweis nennt, was das Handbuch dazu sagt (es entscheidet die Untere Wasserbehörde). Zum Flurabstand erscheinen die Hinweise des Handbuchs: unter 1,5 m Auslegung auf −6 °C (Kap. 2.3), unter 2,5 m kann der Abstand zwischen Kollektor-Unterkante (1,5 m) und höchstem Grundwasserstand unter 1 m liegen (Anlage 7.7), im Wasserschutzgebiet unter 3,5 m ggf. Bentonit-Sperrschicht (Kap. 4.7). Gefälle und Kosten werden nicht berücksichtigt.</p>
     </div>
     <div class="space-y-1">
         <h3 class="font-bold text-zinc-900 flex items-center gap-2">🏠 Geo-Check-Companion</h3>
@@ -2327,7 +2322,6 @@
             reihenAbstand: 0.7,       // Abstand der Modulreihen [m] (Kap. 2.1)
             dicke: 0.04,              // Dicke eines Moduls [m] (Anlage 7.2)
             jaz: 5,                   // Jahresarbeitszahl der Auslegung (Kap. 4.1.1)
-            volumenstrom: 300,        // Durchfluss je Strang [l/h] (Kap. 4.1.2)
             einbautiefe: 1.5          // Unterkante der Module unter Gelände [m] (Kap. 2.1)
         };
         // Verlegeschema: 5 = zwei benachbarte Reihen à 5 m, an einem Ende verbunden (Kap. 4.2);
@@ -2355,7 +2349,7 @@
         // Potenzial für n Stränge. Die Entzugsleistung ist der kleinere Wert aus Tabellenleistung und
         // Tabellen-Jahresarbeit ÷ Volllaststunden (die ungünstigste Auslegung bestimmt, Kap. 4.1).
         // Heizleistung und Heizwärme mit JAZ 5: Entzug × 5/4. faktor (Abschlag, 0 < faktor ≤ 1) mindert
-        // Entzug, Heizleistung und Jahreswerte, nicht die Strangzahl, die W/m² und den Volumenstrom.
+        // Entzug, Heizleistung und Jahreswerte, nicht die Strangzahl und die W/m².
         function kollektorPotenzial(n, zoneNr, boden, volllaststunden, faktor = 1) {
             const z = kollektorZone(zoneNr);
             const b = KOLLEKTOR_BODENARTEN[boden] ? boden : 0;
@@ -2375,8 +2369,7 @@
                 leistungTabelle, jahresarbeit, entzugKW, entzugOhneAbschlag, faktor: f0,
                 begrenzt: leistungAusArbeit < leistungTabelle,
                 stundenTabelle: kwhm2 * 1000 / wm2,
-                heizKW: entzugKW * f, entzugMWh, heizMWh: entzugMWh * f,
-                volumenstrom: Math.max(0, n) * KOLLEKTOR.volumenstrom
+                heizKW: entzugKW * f, entzugMWh, heizMWh: entzugMWh * f
             };
         }
 
@@ -2850,8 +2843,8 @@
                 <p class="mb-2">Die Leistungstabelle des Herstellers gilt je Strang, unabhängig von der Größe des Felds. In ausgeführten
                     GeoCollect-Projekten wird für große Felder deutlich weniger Leistung je Strang angesetzt. Ein Grund: Die Stränge
                     kühlen das Erdreich gegenseitig aus, in der Feldmitte am stärksten.</p>
-                <p class="mb-2">Der Faktor mindert Entzugsleistung, Heizleistung, jährlichen Wärmeentzug und Heizwärme. Strangzahl,
-                    spezifische Entzugsleistung (Tabellenwert) und Volumenstrom bleiben gleich.</p>
+                <p class="mb-2">Der Faktor mindert Entzugsleistung, Heizleistung, jährlichen Wärmeentzug und Heizwärme. Strangzahl
+                    und spezifische Entzugsleistung (Tabellenwert) bleiben gleich.</p>
                 <p class="mb-1"><b>Auto</b> (Standard) aus der Strangzahl n:</p>
                 <ul class="list-disc pl-5 mb-2">
                     <li>bis 50 Stränge: 1,00 (wie Handbuch)</li>
@@ -2887,7 +2880,6 @@
             setze('kollektorHeiz', `${formatKW(r.heizKW)} kW`);
             setze('kollektorJahresentzug', `${formatMWh(r.entzugMWh)} MWh/a`);
             setze('kollektorHeizwaerme', `${formatMWh(r.heizMWh)} MWh/a`);
-            setze('kollektorVolumenstrom', `${(r.volumenstrom / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} m³/h`);
             const hinweise = kollektorHinweise(z, r, p);
             // Der Hinweis zum Abschlagsfaktor steht nur in der App, nicht in den Exporten (dort unter den Annahmen).
             box.replaceChildren(...hinweise.map(text => { const el = document.createElement('p'); el.textContent = text;
@@ -3062,7 +3054,7 @@
         const ERGEBNIS_IDS = ['nutzbareFlaeche', 'sondenAnzahl', 'spezEntzugsleistung', 'gesamteEntzugsleistung',
             'heizleistung', 'jaehrlicherWaermeentzug', 'jaehrlicheHeizwaerme', 'jaehrlicherWaermeeintrag',
             'kollektorStraenge', 'kollektorKontrolle', 'kollektorSpez', 'kollektorEntzug', 'kollektorHeiz',
-            'kollektorJahresentzug', 'kollektorHeizwaerme', 'kollektorVolumenstrom'];
+            'kollektorJahresentzug', 'kollektorHeizwaerme'];
         function markiereVeraltet(veraltet) {
             ERGEBNIS_IDS.forEach(id => {
                 const span = document.querySelector(`#${id} .font-mono`);
@@ -3085,7 +3077,7 @@
                 gesamteEntzugsleistung: 'kW', heizleistung: 'kW', jaehrlicherWaermeentzug: 'MWh/a',
                 jaehrlicheHeizwaerme: 'MWh/a', jaehrlicherWaermeeintrag: 'MWh/a',
                 kollektorStraenge: '', kollektorKontrolle: 'Stränge', kollektorSpez: 'W/m²', kollektorEntzug: 'kW',
-                kollektorHeiz: 'kW', kollektorJahresentzug: 'MWh/a', kollektorHeizwaerme: 'MWh/a', kollektorVolumenstrom: 'm³/h' };
+                kollektorHeiz: 'kW', kollektorJahresentzug: 'MWh/a', kollektorHeizwaerme: 'MWh/a' };
             Object.entries(leer).forEach(([id, einheit]) => {
                 document.querySelector(`#${id} .font-mono`).textContent = einheit ? `${LEER} ${einheit}` : LEER;
             });
@@ -4533,7 +4525,6 @@
                 { label: "Kontrolle: Fläche ÷ 7 m²", wert: `${z.kontrolle.toLocaleString("de-DE")} Stränge` },
                 { label: "Jährlicher Wärmeentzug", wert: rest("kollektorJahresentzug") },
                 { label: "Jährliche Heizwärme", wert: rest("kollektorHeizwaerme") },
-                { label: "Volumenstrom Sole", wert: rest("kollektorVolumenstrom"), sub: `${KOLLEKTOR.volumenstrom} l/h je Strang` },
             ];
             const t = kollektorStandortTexte();
             const standort = [
