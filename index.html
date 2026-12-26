@@ -2276,32 +2276,22 @@
         }
 
         // Ermittelt je gezeichneter Fläche Block, Rupelton-Tiefe und Werte.
-        async function ladeWlfStandort(rupelton) {
+        async function ladeWlfStandort() {
             const lauf = ++wlfLauf;
             try {
-                const flaechen = [];
-                drawnItems.eachLayer(l => { if (l instanceof L.Polygon) flaechen.push(l); });
-                const sonden = geothermalPointsLayer.getLayers();
-                if (flaechen.length === 0 || sonden.length === 0) return setzeWlfStandort(null, 'keine Sonden');
+                const punkte = standortJeFlaeche();
+                if (punkte.length === 0) return setzeWlfStandort(null, 'keine Sonden');
 
-                const punkte = flaechen.map(flaeche => {
-                    const mitte = flaeche.getBounds().getCenter();
-                    const { lat, lng } = sonden.reduce((a, b) =>
-                        mitte.distanceTo(b.getLatLng()) < mitte.distanceTo(a.getLatLng()) ? b : a).getLatLng();
-                    return { flaeche, lat, lng };
-                });
                 if (punkte.some(p => !bboxIntersectsBerlin([p.lat, p.lng, p.lat, p.lng]))) return setzeWlfStandort(null, 'nur in Berlin');
 
                 // Rupelton, Block und Werte hängen nicht voneinander ab: gleichzeitig abfragen.
                 const standorte = await Promise.all(punkte.map(async ({ flaeche, lat, lng }) => {
-                    const [linien, [schluessel, block], flach] = await Promise.all([
-                        (rupelton || prefetchRupelton([lat, lng, lat, lng])).lines,
+                    const [raster, [schluessel, block], flach] = await Promise.all([
+                        ladeRupeltonRaster().catch(() => { throw new Error('Rupelton-Tiefe nicht verfügbar'); }),
                         ladeBlockSchluessel(lat, lng).then(async s => [s, s ? await ladeBlockWerte(s) : null]),
                         ladeFlacheWerte(lat, lng),
                     ]);
-                    if (linien.error) throw new Error('Rupelton-Tiefe nicht verfügbar');
-                    const tiefe = rupeltonTiefeGemerkt(rupeltonFeaturesNear(linien.data, lat, lng, RUPELTON_LINES_MARGIN), lat, lng);
-                    return { schluessel, rupelton: tiefe, block, flach, flaeche: turf.area(flaeche.toGeoJSON()) };
+                    return { schluessel, rupelton: rupeltonTiefe(raster, lat, lng), block, flach, flaeche: turf.area(flaeche.toGeoJSON()) };
                 }));
                 if (standorte.some(s => !s.schluessel)) {
                     if (lauf === wlfLauf) setzeWlfStandort(null, 'kein ISU5-Block am Standort');
@@ -3418,12 +3408,9 @@
                 addDebugLog("Karte auf Nutzer-Polygone zentriert.");
             }
 
-            // The Rupelton downloads are large (several MB, 4-7 s) and depend only on
-            // the drawn area, so they start now and run while the boreholes are
-            // computed; checkPotenzial picks the part it needs afterwards.
+            // Das Rupelton-Raster lädt schon, während die Sonden berechnet werden.
             // Im Kollektormodus gibt es keine Bohrung: kein Rupelton.
-            const rupelton = istKollektor() ? null : prefetchRupelton([polygonBounds.getSouth(), polygonBounds.getWest(),
-                polygonBounds.getNorth(), polygonBounds.getEast()]);
+            if (!istKollektor()) ladeRupeltonRaster().catch(() => { }); // Fehler meldet pruefeBohrtiefe
 
             // Short pauses between the synchronous steps only let the browser draw the
             // map in between; they used to be 1 s each.
@@ -3465,9 +3452,10 @@
             } else {
                 // We run both concurrently and wait for them to finish
                 await Promise.all([
-                    checkPotenzial(rupelton),
+                    pruefeBohrtiefe(),
+                    checkPotenzial(),
                     checkThermalConductivity(),
-                    ladeWlfStandort(rupelton)
+                    ladeWlfStandort()
                 ]);
                 // Ohne Ergebnis der Rupelton-Abfrage (z. B. keine Sonden) ist Auto nicht verfügbar.
                 if (tiefeAuto === undefined) setzeAutoTiefe(null);
@@ -3508,60 +3496,100 @@
 
         const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-        const RUPELTON_WFS = "https://gdi.berlin.de/services/wfs/geologie_rupelton";
-        // Search margins around the borehole, in degrees, as the queries always used.
-        const RUPELTON_LINES_MARGIN = 0.01;
-        const RUPELTON_ZONES_MARGIN = 0.0001;
+        // RUPELTON_RASTER_BEGIN
+        // Tiefe des Rupeltons aus einem vorab berechneten Raster (25 m), das
+        // scripts/build_rupelton_raster.py im Companion aus den Höhenlinien des Geoportals
+        // erzeugt. Jede Zelle enthält die kleinste Tiefe ihrer vier Ecken, 0 = keine Linie
+        // in der Nähe. DOM-frei, damit tests/test_geocheck_app_rupelton_raster.py den
+        // Block mit Node prüfen kann.
 
-        // The contour lines come back whole (about 2 MB). Load them with some reserve,
-        // which costs hardly more, and reuse them for areas nearby. The features near
-        // a borehole are picked by rupeltonFeaturesNear, so the result is the same.
-        const RUPELTON_LINES_RESERVE = 0.01;
-        let rupeltonLinien; // { box: [south, west, north, east], result }
-
-        // Starts both Rupelton WFS downloads for the bbox [south, west, north, east]
-        // widened by the search margins. Each result resolves to { data } or { error },
-        // never rejects.
-        function prefetchRupelton([south, west, north, east]) {
-            const get = (typeName, m) => fetchWithRetry(`${RUPELTON_WFS}?service=WFS&version=2.0.0&request=GetFeature` +
-                `&typeNames=${typeName}&outputFormat=application/json&srsName=EPSG:4326` +
-                `&bbox=${south - m},${west - m},${north + m},${east + m},urn:ogc:def:crs:EPSG::4326`)
-                .then(r => r.json())
-                .then(data => ({ data }), error => ({ error }));
-            const m = RUPELTON_LINES_MARGIN, r = RUPELTON_LINES_MARGIN + RUPELTON_LINES_RESERVE;
-            const c = rupeltonLinien;
-            if (!c || south - m < c.box[0] || west - m < c.box[1] || north + m > c.box[2] || east + m > c.box[3]) {
-                const neu = {
-                    box: [south - r, west - r, north + r, east + r],
-                    result: get('geologie_rupelton:a_geologie_rupelton_li', r),
-                };
-                rupeltonLinien = neu;
-                neu.result.then(x => { if (x.error && rupeltonLinien === neu) rupeltonLinien = undefined; });
-            }
-            return {
-                lines: rupeltonLinien.result,
-                zones: get('geologie_rupelton:b_geologie_rupelton_fl', RUPELTON_ZONES_MARGIN),
-            };
+        // Die Datei speichert je Zeile die Unterschiede zum linken Nachbarn.
+        function dekodiereRupelton(index, puffer) {
+            const { breite, hoehe } = index;
+            const tiefen = new Int16Array(puffer);
+            if (tiefen.length !== breite * hoehe) throw new Error('Rupelton-Raster unvollständig');
+            for (let k = 0; k < tiefen.length; k++) if (k % breite) tiefen[k] += tiefen[k - 1];
+            return { ...index, tiefen };
         }
 
-        // The features the WFS would have returned for a box of +-m degrees around
-        // (lat, lng): GeoServer's BBOX filter keeps every feature whose envelope
-        // touches the box (checked against the service), so filtering the larger
-        // download by envelope gives the same set, in the same order.
-        function rupeltonFeaturesNear(data, lat, lng, m) {
-            const features = (data.features || []).filter((feature) => {
-                if (!feature.geometry) return false;
-                let f = feature;
-                if (turf.coordAll(f)[0][0] > 40) f = turf.flip(f); // lat/lon axis order guard, see below
-                const [x0, y0, x1, y1] = turf.bbox(f);
-                return x0 <= lng + m && x1 >= lng - m && y0 <= lat + m && y1 >= lat - m;
+        function rupeltonTiefe(raster, lat, lng) {
+            const i = Math.floor((lng - raster.west) / raster.dLon), j = Math.floor((lat - raster.sued) / raster.dLat);
+            if (i < 0 || j < 0 || i >= raster.breite || j >= raster.hoehe) return "Keine Restriktion";
+            return raster.tiefen[j * raster.breite + i] || "Keine Restriktion";
+        }
+
+        // Über mehrere Flächen gilt die kleinste Tiefe.
+        function kleinsteTiefe(tiefen) {
+            const zahlen = tiefen.filter(t => typeof t === 'number');
+            return zahlen.length ? Math.min(...zahlen) : "Keine Restriktion";
+        }
+        // RUPELTON_RASTER_END
+
+        const RUPELTON_WFS = "https://gdi.berlin.de/services/wfs/geologie_rupelton";
+        const RUPELTON_RASTER_URL = 'data/rupelton/';
+        let rupeltonRaster = null; // Promise, einmal je Sitzung geladen
+
+        function ladeRupeltonRaster() {
+            if (!rupeltonRaster) {
+                const hole = async (datei) => {
+                    const r = await fetch(RUPELTON_RASTER_URL + datei);
+                    if (!r.ok) throw new Error(`${datei}: HTTP ${r.status}`);
+                    return r;
+                };
+                rupeltonRaster = Promise.all([
+                    hole('index.json').then(r => r.json()),
+                    hole('tiefe.bin.gz').then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
+                ]).then(([index, puffer]) => {
+                    if (index.format !== 1) throw new Error(`index.json: unbekanntes Format ${index.format}`);
+                    return dekodiereRupelton(index, puffer);
+                });
+                rupeltonRaster.catch(() => { rupeltonRaster = null; }); // beim nächsten Mal erneut versuchen
+            }
+            return rupeltonRaster;
+        }
+
+        // Je gezeichneter Fläche die Sonde nahe der Mitte: dort gelten Tiefe und Werte.
+        function standortJeFlaeche() {
+            const sonden = geothermalPointsLayer.getLayers();
+            const flaechen = [];
+            if (sonden.length === 0) return flaechen;
+            drawnItems.eachLayer(flaeche => {
+                if (!(flaeche instanceof L.Polygon)) return;
+                const mitte = flaeche.getBounds().getCenter();
+                const { lat, lng } = sonden.reduce((a, b) =>
+                    mitte.distanceTo(b.getLatLng()) < mitte.distanceTo(a.getLatLng()) ? b : a).getLatLng();
+                flaechen.push({ flaeche, lat, lng });
             });
-            return { ...data, features };
+            return flaechen;
+        }
+
+        // Zulässige Bohrtiefe: Anzeige und Auto-Tiefe.
+        async function pruefeBohrtiefe() {
+            const zeige = (text) => {
+                document.getElementById("tiefenrestriktion").innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Zulässige Bohrtiefe [m]</span> ${text}`;
+            };
+            zeige('-');
+            const standorte = standortJeFlaeche();
+            if (standorte.length === 0) return;
+            let tiefe = "Keine Daten";
+            try {
+                const raster = await ladeRupeltonRaster();
+                tiefe = kleinsteTiefe(standorte.map(s => rupeltonTiefe(raster, s.lat, s.lng)));
+            } catch (error) { addDebugLog(`Fehler Rupelton-Raster: ${error.message}`); }
+            zeige(tiefe);
+            setzeAutoTiefe(autoTiefeAusRupelton(tiefe, standorte.every(s => bboxIntersectsBerlin([s.lat, s.lng, s.lat, s.lng]))));
+            updateResultsWithoutColorReset();
+        }
+
+        // Auflage ('Typ') der Zone, in der der Punkt liegt.
+        async function ladeAuflage(lat, lng) {
+            const url = `${RUPELTON_WFS}?service=WFS&version=2.0.0&request=GetFeature&typeNames=geologie_rupelton:b_geologie_rupelton_fl`
+                + `&outputFormat=application/json&propertyName=typ&cql_filter=${encodeURIComponent(`INTERSECTS(geom,SRID=4326;POINT(${lng} ${lat}))`)}`;
+            const data = await (await fetchWithRetry(url)).json();
+            return data.features.length ? data.features[0].properties.typ || "" : "";
         }
 
         //Funktion zum lesen des Potenzials in Geoportal
-        // rupelton: result of prefetchRupelton() for the drawn area; without it the
-        // data is fetched here for the borehole alone (as before the prefetch).
         // POTENZIAL_BEGIN
         // Spezifische Entzugsleistung laut Energieatlas Berlin: Ebenen des Geodienstes für 2 Sonden à 100 m,
         // je Volllaststunden (h/a). Die Antwort enthält auch die Einschränkungen (restrikt_*), in beiden
@@ -3635,7 +3663,7 @@
             }
         }
 
-        function checkPotenzial(rupelton) {
+        function checkPotenzial() {
             return new Promise((resolve, reject) => {
                 try {
                     addDebugLog("Starte Überprüfung des geothermischen Potenzials...");
@@ -3671,43 +3699,13 @@
                     }
                     const { lat, lng } = closestSonde.getLatLng();
 
-                    if (!rupelton) rupelton = prefetchRupelton([lat, lng, lat, lng]);
-                    const near = (result, m) => {
-                        if (result.error) throw result.error;
-                        return rupeltonFeaturesNear(result.data, lat, lng, m);
-                    };
-
-                    // 1. WFS Query for Isoline (Depth)
-                    let rupeltonDepth = "Keine Daten";
-                    const p1 = rupelton.lines
-                        .then(result => near(result, RUPELTON_LINES_MARGIN))
-                        .then(data => {
-                            rupeltonDepth = rupeltonTiefeGemerkt(data, lat, lng);
-                        })
-                        .catch(error => { addDebugLog(`Fehler Rupelton Isoline: ${error.message}`); });
-
-                    // 2. WFS Query for Polygon ('Typ' / Auflage)
+                    // 1. Zone ('Typ' / Auflage)
                     let rupeltonTyp = "";
-                    const p3 = rupelton.zones
-                        .then(result => near(result, RUPELTON_ZONES_MARGIN))
-                        .then(data => {
-                            if (!data.features || data.features.length === 0) return;
-                            // The WFS BBOX filter also returns zones whose extent merely overlaps the query box,
-                            // so keep only the zone that actually contains the Sonde.
-                            const sondePoint = turf.point([lng, lat]);
-                            const hit = data.features.find((feature) => {
-                                if (!feature.geometry) return false;
-                                let f = feature;
-                                // Guard against lat/lon axis order in the response (Berlin: lng ≈ 13, lat ≈ 52)
-                                if (turf.coordAll(f)[0][0] > 40) f = turf.flip(f);
-                                return turf.booleanPointInPolygon(sondePoint, f);
-                            });
-                            if (hit) { rupeltonTyp = hit.properties.typ || ""; }
-                            else { addDebugLog(`Rupelton Typ: ${data.features.length} Zone(n) im Suchbereich, Sonde liegt in keiner.`); }
-                        })
+                    const p1 = ladeAuflage(lat, lng)
+                        .then(typ => { rupeltonTyp = typ; })
                         .catch(e => addDebugLog("Fehler Rupelton Typ: " + e.message));
 
-                    // 3. WMS Query for Potential: both full-load hours (1800 and 2400 h/a), the page then
+                    // 2. WMS Query for Potential: both full-load hours (1800 and 2400 h/a), the page then
                     // shows the one chosen under "Volllaststunden". The restriction flags are the same in both.
                     let restriction = POTENZIAL_KEINE_RESTRIKTION;
                     const entzugNachStunden = {};
@@ -3723,59 +3721,17 @@
                             .catch(error => { addDebugLog(`Fehler WMS Potential (${stunden} h/a): ${error.message}`); })
                     ));
 
-                    Promise.all([p1, p2, p3]).then(() => {
-                        setzeAutoTiefe(autoTiefeAusRupelton(rupeltonDepth, bboxIntersectsBerlin([lat, lng, lat, lng])));
-                        updateResultsWithoutColorReset();
+                    Promise.all([p1, p2]).then(() => {
                         const auflageTeile = [];
                         if (restriction.name !== POTENZIAL_KEINE_RESTRIKTION.name) auflageTeile.push(restriction.name);
                         if (rupeltonTyp) auflageTeile.push(rupeltonTyp);
                         exportAuflagen = auflageTeile.map(t => t.replace(/[.\s]+$/, '')).join('. ');
-                        const depthElement = document.getElementById("tiefenrestriktion");
-                        if (depthElement) depthElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Zulässige Bohrtiefe [m]</span> ${rupeltonDepth}`;
-
                         potenzialZustand = { entzug: entzugNachStunden, restriction: restriction, rupeltonTyp: rupeltonTyp };
                         zeigePotenzial();
                         resolve();
                     }).catch(() => resolve());
                 } catch (error) { addDebugLog(`Fehler checkPotenzial: ${error.message}`); resolve(); }
             });
-        }
-
-        // Die Rechnung mit den langen Höhenlinien dauert fast eine Sekunde. Potenzial und
-        // Auto-Wärmeleitfähigkeit brauchen denselben Punkt: Ergebnis merken.
-        const rupeltonTiefen = new Map();
-
-        function rupeltonTiefeGemerkt(data, lat, lng) {
-            const schluessel = `${lat},${lng}:${(data.features || []).map(f => f.id).join()}`;
-            if (!rupeltonTiefen.has(schluessel)) rupeltonTiefen.set(schluessel, rupeltonTiefeAusLinien(data, lat, lng));
-            return rupeltonTiefen.get(schluessel);
-        }
-
-        // Tiefe des Rupeltons am Punkt, aus den beiden nächsten Höhenlinien.
-        function rupeltonTiefeAusLinien(data, lat, lng) {
-            let tiefe;
-            const sondePoint = turf.point([lng, lat]);
-            if (data.features && data.features.length > 0) {
-                const flattened = turf.flatten(data);
-                const uniqueContours = {};
-                flattened.features.forEach((feature) => {
-                    const distance = turf.pointToLineDistance(sondePoint, feature);
-                    if (feature.properties && feature.properties.contour !== undefined) {
-                        const val = parseFloat(feature.properties.contour);
-                        if (!uniqueContours[val] || distance < uniqueContours[val]) { uniqueContours[val] = distance; }
-                    }
-                });
-                const sortedContours = Object.entries(uniqueContours)
-                    .map(([val, dist]) => ({ value: parseFloat(val), distance: dist }))
-                    .sort((a, b) => a.distance - b.distance);
-                if (sortedContours.length >= 2) {
-                    const c1 = sortedContours[0], c2 = sortedContours[1];
-                    tiefe = (c1.distance < 0.000001) ? c1.value : Math.round((c1.value * c2.distance + c2.value * c1.distance) / (c1.distance + c2.distance));
-                } else if (sortedContours.length === 1) {
-                    tiefe = sortedContours[0].value;
-                } else { tiefe = "Keine Restriktion"; }
-            } else { tiefe = "Keine Restriktion"; }
-            return tiefe;
         }
 
         function checkThermalConductivity() {
