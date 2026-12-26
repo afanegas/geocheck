@@ -1,7 +1,7 @@
 <!--
 	=======================================================
 	Projektname   : Geo-Check light
-	Version       : v3.6.0
+	Version       : v3.7.0
 	Erstellungsdatum : 26.09.2026
 	Autor	      : Alejandro Fanegas
 	Lizenz        : MIT-Lizenz
@@ -501,7 +501,7 @@
             </div>
             <div
                 class="shrink-0 text-xs text-zinc-500 font-medium tracking-wide uppercase bg-zinc-50 px-2 py-1 rounded border border-zinc-100">
-                v3.6.0
+                v3.7.0
                 <button type="button" onclick="showChangelog()"
                     class="ml-2 underline hover:text-zinc-700 transition-colors uppercase">Changelog</button>
             </div>
@@ -651,10 +651,16 @@
                     <div class="flex items-center justify-between group" data-nur="sonden">
                         <label for="lambdaBoden" class="text-sm text-zinc-600 font-medium truncate pr-4"
                             title="Wärmeleitfähigkeit des Untergrunds, z. B. aus dem Energieatlas Berlin (wird nach dem Zeichnen unter „Wärmeleitfähigkeit“ angezeigt). Gültigkeitsbereich: 1 bis 4 W/(m·K). Daraus wird die spezifische Entzugsleistung für das ermittelte Sondenfeld berechnet. Weitere Informationen finden Sie über den Hilfe-Button (?).">Wärmeleitfähigkeit <span class="text-zinc-500 font-normal">[W/(m·K)]</span></label>
-                        <input type="text" inputmode="decimal" autocomplete="off" id="lambdaBoden" value="2,5"
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="lambdaAutoBtn" onclick="schalteLambdaAuto()" aria-pressed="true"
+                                class="px-2 py-0.5 text-xs rounded border bg-zinc-800 text-white border-zinc-800"
+                                title="Wärmeleitfähigkeit für Standort und Sondentiefe übernehmen.">auto</button>
+                            <input type="text" inputmode="decimal" autocomplete="off" id="lambdaBoden" value="2,5"
                             title="Wärmeleitfähigkeit des Untergrunds, z. B. aus dem Energieatlas Berlin (wird nach dem Zeichnen unter „Wärmeleitfähigkeit“ angezeigt). Gültigkeitsbereich: 1 bis 4 W/(m·K). Daraus wird die spezifische Entzugsleistung für das ermittelte Sondenfeld berechnet. Weitere Informationen finden Sie über den Hilfe-Button (?)."
                             class="w-20 text-right text-sm px-2 py-1.5 bg-zinc-50 border border-zinc-200 rounded focus:bg-white focus:border-zinc-400 focus:outline-none transition-all font-mono text-zinc-800">
+                        </div>
                     </div>
+                    <p id="lambdaQuelle" role="status" data-nur="sonden" class="hidden text-xs leading-relaxed text-zinc-500 -mt-1"></p>
 
                     <div class="flex items-center justify-between group">
                         <label for="volllaststunden" class="text-sm text-zinc-600 font-medium truncate pr-4"
@@ -973,6 +979,10 @@
     <!-- CHANGELOG_BEGIN (Kopie von backend/data/docs/changelog_light.md, vom Test geprüft) -->
     <script type="text/markdown" id="changelog-md">
 # Changelog Geo-Check light
+
+## Version 3.7.0 (26.12.2026)
+
+- Wärmeleitfähigkeit „auto“: passend zu Standort und Sondentiefe (Potenzialstudie Berlin, unter 100 m Umweltatlas).
 
 ## Version 3.6.0 (13.12.2026)
 
@@ -2115,6 +2125,188 @@
         }
         // TIEFE_AUTO_END
 
+        // WLF_AUTO_BEGIN
+        // Wärmeleitfähigkeit bis zur Sondentiefe. Alle Werte sind Mittel von der Oberfläche
+        // bis zur Tiefe. Ab 100 m: Potenzialstudie Berlin (je ISU5-Block), darüber:
+        // Umweltatlas (Klassen für 40, 60 und 80 m, gerechnet mit der Klassenmitte).
+        // Unterhalb des Rupeltons gibt es keinen Wert. DOM-frei.
+        const WLF_STUFEN_BLOCK = [100, 150, 200, 300, 400];
+
+        // "> 2,4 - 2,6" -> 2.5; "> 2,8" -> 2.8; ohne Zahl null.
+        function wlfKlassenMitte(text) {
+            const zahlen = (String(text || '').match(/\d+(?:,\d+)?/g) || []).map(z => parseFloat(z.replace(',', '.')));
+            if (zahlen.length === 0) return null;
+            return zahlen.length === 1 ? zahlen[0] : (zahlen[0] + zahlen[1]) / 2;
+        }
+
+        // rupelton: Zahl (Tiefe in m), "Keine Restriktion" oder "Keine Daten".
+        // block: Antwort des Nachschlagedienstes (oder null), flach: { 40, 60, 80 }.
+        function wlfBeiTiefe(tiefe, rupelton, block, flach) {
+            if (!(tiefe > 0)) return null;
+            const begrenzt = typeof rupelton === 'number' && rupelton > 0;
+            if (!begrenzt && rupelton !== 'Keine Restriktion') return null;
+            const grenze = begrenzt ? Math.min(rupelton, 400) : 400;
+            if (tiefe > grenze + 0.5) return null;
+            const h = Math.min(tiefe, grenze);
+
+            const stuetzen = [40, 60, 80].map(z => [z, flach ? flach[z] : null])
+                .concat(WLF_STUFEN_BLOCK.map(z => [z, block ? block[z] : null]))
+                .filter(([z]) => z < grenze || (z === grenze && !(begrenzt && rupelton <= 400)));
+            // Am Rupelton selbst gilt der Studienwert "bis Rupelton".
+            if (begrenzt && rupelton <= 400) stuetzen.push([grenze, block ? block.rupelton : null]);
+
+            const gueltig = w => typeof w === 'number' && Number.isFinite(w);
+            const i = stuetzen.findIndex(([z]) => z >= h);
+            const [z2, w2] = stuetzen[i];
+            if (i === 0 || z2 === h) return gueltig(w2) ? w2 : null;
+            const [z1, w1] = stuetzen[i - 1];
+            if (!gueltig(w1) || !gueltig(w2)) return null;
+            // Linear in Wert x Tiefe: entspricht einer festen Leitfähigkeit im Abschnitt.
+            const anteil = (h - z1) / (z2 - z1);
+            return (w1 * z1 + anteil * (w2 * z2 - w1 * z1)) / h;
+        }
+
+        // Nach Flächengröße gewichtet; fehlt ein Teil, gibt es keinen Wert.
+        function wlfMittel(standorte, tiefe) {
+            if (!standorte || standorte.length === 0) return null;
+            let summe = 0, flaeche = 0;
+            for (const s of standorte) {
+                const wert = wlfBeiTiefe(tiefe, s.rupelton, s.block, s.flach);
+                if (wert === null) return null;
+                summe += wert * s.flaeche;
+                flaeche += s.flaeche;
+            }
+            return flaeche > 0 ? summe / flaeche : null;
+        }
+        // WLF_AUTO_END
+
+        const WLF_DIENST = 'https://wlf-lookup.dakkil91.workers.dev/wlf';
+        const ISU5_WFS = 'https://gdi.berlin.de/services/wfs/isu5';
+        const WLF_STANDARD = 2.5;
+
+        // wlfStandort: undefined = noch nicht ermittelt, null = nicht verfügbar, sonst je Fläche ein Eintrag.
+        let lambdaModus = 'auto';
+        let wlfStandort;
+        let wlfGrund = '';
+        let wlfLauf = 0;
+        const wlfBloecke = new Map(); // erspart erneute Abfragen beim Nachschlagedienst
+
+        function lambdaAutoWert() {
+            return wlfMittel(wlfStandort, leseZahl('sondenTiefe'));
+        }
+
+        function lambdaHerkunft() {
+            if (lambdaModus !== 'auto') return 'manuell';
+            return lambdaAutoWert() === null ? 'Standardwert' : 'auto';
+        }
+
+        function zeigeLambda() {
+            const input = document.getElementById('lambdaBoden');
+            const zeile = document.getElementById('lambdaQuelle');
+            const auto = lambdaModus === 'auto';
+            setzeChip(document.getElementById('lambdaAutoBtn'), auto, false);
+            let text = '';
+            if (auto) {
+                const wert = lambdaAutoWert();
+                input.value = zahlText(wert === null ? WLF_STANDARD : Math.round(wert * 100) / 100);
+                if (wert !== null) {
+                    const tiefe = tiefeText(leseZahl('sondenTiefe'));
+                    text = `Auto bis ${tiefe}: ${leseZahl('sondenTiefe') < 100 ? 'Umweltatlas/' : ''}Potenzialstudie Berlin, `
+                        + (wlfStandort.length === 1 ? `Block ${wlfStandort[0].schluessel}` : `${wlfStandort.length} Flächen nach Größe gewichtet`);
+                } else if (wlfStandort !== undefined) {
+                    const fehlt = (wlfStandort || []).find(s => !s.block);
+                    const grund = wlfGrund || (fehlt ? `Block ${fehlt.schluessel} ist nicht in der Studie` : 'für diese Tiefe keine Daten');
+                    text = `Kein Auto-Wert (${grund}). Es gilt der Standardwert ${zahlText(WLF_STANDARD)}.`;
+                }
+            }
+            zeile.textContent = text;
+            zeile.classList.toggle('hidden', text === '');
+        }
+
+        function schalteLambdaAuto() {
+            lambdaModus = lambdaModus === 'auto' ? 'manuell' : 'auto';
+            zeigeLambda();
+            if (geothermalPointsLayer && geothermalPointsLayer.getLayers().length > 0) updateResultsWithoutColorReset();
+        }
+
+        function setzeWlfStandort(wert, grund) {
+            wlfStandort = wert;
+            wlfGrund = grund || '';
+            if (wert === undefined) wlfLauf++;
+            zeigeLambda();
+        }
+
+        async function ladeBlockSchluessel(lat, lng) {
+            const d = 0.000001;
+            const url = `${ISU5_WFS}?service=WFS&version=2.0.0&request=GetFeature&typeNames=isu5:b_isu5_2023`
+                + `&outputFormat=application/json&srsName=EPSG:4326&bbox=${lat - d},${lng - d},${lat + d},${lng + d},urn:ogc:def:crs:EPSG::4326`;
+            const data = await (await fetchWithRetry(url)).json();
+            const punkt = turf.point([lng, lat]);
+            const treffer = (data.features || []).find(f => {
+                // Die Karte enthält auch Straßen und übergreifende Metablöcke: nur echte Blöcke.
+                if (!f.geometry || !['Hauptblock', 'Teilblock'].includes(f.properties.art)) return false;
+                const g = turf.coordAll(f)[0][0] > 40 ? turf.flip(f) : f;
+                return turf.booleanPointInPolygon(punkt, g);
+            });
+            return treffer ? treffer.properties.schluessel : null;
+        }
+
+        async function ladeBlockWerte(schluessel) {
+            if (wlfBloecke.has(schluessel)) return wlfBloecke.get(schluessel);
+            const antwort = await fetch(`${WLF_DIENST}?schluessel=${encodeURIComponent(schluessel)}`);
+            if (antwort.status === 429) throw new Error('Abfragegrenze erreicht, bitte später erneut berechnen');
+            if (antwort.status !== 200 && antwort.status !== 404) throw new Error('Dienst nicht erreichbar');
+            const werte = antwort.status === 200 ? (await antwort.json()).wlf : null;
+            wlfBloecke.set(schluessel, werte);
+            return werte;
+        }
+
+        async function ladeFlacheWerte(lat, lng) {
+            const ebenen = { 40: 'ab_geopot_wlf40_fl', 60: 'bb_geopot_wlf60_fl', 80: 'cb_geopot_wlf80_fl' };
+            const werte = {};
+            await Promise.all(Object.entries(ebenen).map(async ([tiefe, ebene]) => {
+                const url = `https://gdi.berlin.de/services/wms/ua_geothermisches_potenzial?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo`
+                    + `&QUERY_LAYERS=${ebene}&LAYERS=${ebene}&STYLES=&INFO_FORMAT=text/xml&SRS=EPSG:4326&X=50&Y=50&WIDTH=101&HEIGHT=101`
+                    + `&BBOX=${lng - 0.0005},${lat - 0.0005},${lng + 0.0005},${lat + 0.0005}`;
+                const xml = await (await fetchWithRetry(url)).text();
+                const treffer = xml.match(/<(?:\w+:)?wlf>([^<]*)</);
+                werte[tiefe] = treffer ? wlfKlassenMitte(treffer[1]) : null;
+            }));
+            return werte;
+        }
+
+        // Ermittelt je gezeichneter Fläche Block, Rupelton-Tiefe und Werte.
+        async function ladeWlfStandort(rupelton) {
+            const lauf = ++wlfLauf;
+            try {
+                const flaechen = [];
+                drawnItems.eachLayer(l => { if (l instanceof L.Polygon) flaechen.push(l); });
+                const sonden = geothermalPointsLayer.getLayers();
+                if (flaechen.length === 0 || sonden.length === 0) return setzeWlfStandort(null, 'keine Sonden');
+
+                const standorte = [];
+                for (const flaeche of flaechen) {
+                    const mitte = flaeche.getBounds().getCenter();
+                    const { lat, lng } = sonden.reduce((a, b) =>
+                        mitte.distanceTo(b.getLatLng()) < mitte.distanceTo(a.getLatLng()) ? b : a).getLatLng();
+                    if (!bboxIntersectsBerlin([lat, lng, lat, lng])) return setzeWlfStandort(null, 'nur in Berlin');
+
+                    const linien = await (rupelton || prefetchRupelton([lat, lng, lat, lng])).lines;
+                    if (linien.error) throw new Error('Rupelton-Tiefe nicht verfügbar');
+                    const tiefe = rupeltonTiefeAusLinien(rupeltonFeaturesNear(linien.data, lat, lng, RUPELTON_LINES_MARGIN), lat, lng);
+
+                    const schluessel = await ladeBlockSchluessel(lat, lng);
+                    if (!schluessel) return setzeWlfStandort(null, 'kein ISU5-Block am Standort');
+                    const [block, flach] = await Promise.all([ladeBlockWerte(schluessel), ladeFlacheWerte(lat, lng)]);
+                    standorte.push({ schluessel, rupelton: tiefe, block, flach, flaeche: turf.area(flaeche.toGeoJSON()) });
+                }
+                if (lauf === wlfLauf) setzeWlfStandort(standorte);
+            } catch (error) {
+                addDebugLog(`Fehler Auto-Wärmeleitfähigkeit: ${error.message}`);
+                if (lauf === wlfLauf) setzeWlfStandort(null, error.message);
+            }
+        }
+
         // KRONE_BEGIN
         // Baumabstand: Mit eingeschaltetem Schalter gilt für Bäume mit Kronendaten der
         // Kronenradius (kronedurch ist der Durchmesser), für alle anderen der Baumabstand.
@@ -3084,6 +3276,7 @@
         function updateResults() {
             markiereVeraltet(false);
             if (istKollektor()) { updateKollektorErgebnisse(); return; }
+            zeigeLambda();
             const params = getParameterValues();
             const anzahlSonden = geothermalPointsLayer.getLayers().length;
             const spezEntzugsleistung = spezifischeEntzugsleistung(params.lambdaBoden, anzahlSonden, params.sondenAbstand, params.sondenTiefe, params.volllaststunden, params.auslegungsJahre, params.regeneration); // W/m
@@ -3181,6 +3374,7 @@
             kollektorStandort = null;
             adjustedPolygonLayer.clearLayers();
             if (!istKollektor()) setzeAutoTiefe(undefined);
+            setzeWlfStandort(undefined);
 
             // Reset Displays
             exportAuflagen = '';
@@ -3265,10 +3459,12 @@
                 // We run both concurrently and wait for them to finish
                 await Promise.all([
                     checkPotenzial(rupelton),
-                    checkThermalConductivity()
+                    checkThermalConductivity(),
+                    ladeWlfStandort(rupelton)
                 ]);
                 // Ohne Ergebnis der Rupelton-Abfrage (z. B. keine Sonden) ist Auto nicht verfügbar.
-                if (tiefeAuto === undefined) { setzeAutoTiefe(null); updateResultsWithoutColorReset(); }
+                if (tiefeAuto === undefined) setzeAutoTiefe(null);
+                updateResultsWithoutColorReset();
             }
             logTimestamp("Service-Abfragen fertig");
 
@@ -3463,27 +3659,7 @@
                     const p1 = rupelton.lines
                         .then(result => near(result, RUPELTON_LINES_MARGIN))
                         .then(data => {
-                            const sondePoint = turf.point([lng, lat]);
-                            if (data.features && data.features.length > 0) {
-                                const flattened = turf.flatten(data);
-                                const uniqueContours = {};
-                                flattened.features.forEach((feature) => {
-                                    const distance = turf.pointToLineDistance(sondePoint, feature);
-                                    if (feature.properties && feature.properties.contour !== undefined) {
-                                        const val = parseFloat(feature.properties.contour);
-                                        if (!uniqueContours[val] || distance < uniqueContours[val]) { uniqueContours[val] = distance; }
-                                    }
-                                });
-                                const sortedContours = Object.entries(uniqueContours)
-                                    .map(([val, dist]) => ({ value: parseFloat(val), distance: dist }))
-                                    .sort((a, b) => a.distance - b.distance);
-                                if (sortedContours.length >= 2) {
-                                    const c1 = sortedContours[0], c2 = sortedContours[1];
-                                    rupeltonDepth = (c1.distance < 0.000001) ? c1.value : Math.round((c1.value * c2.distance + c2.value * c1.distance) / (c1.distance + c2.distance));
-                                } else if (sortedContours.length === 1) {
-                                    rupeltonDepth = sortedContours[0].value;
-                                } else { rupeltonDepth = "Keine Restriktion"; }
-                            } else { rupeltonDepth = "Keine Restriktion"; }
+                            rupeltonDepth = rupeltonTiefeAusLinien(data, lat, lng);
                         })
                         .catch(error => { addDebugLog(`Fehler Rupelton Isoline: ${error.message}`); });
 
@@ -3540,6 +3716,33 @@
                     }).catch(() => resolve());
                 } catch (error) { addDebugLog(`Fehler checkPotenzial: ${error.message}`); resolve(); }
             });
+        }
+
+        // Tiefe des Rupeltons am Punkt, aus den beiden nächsten Höhenlinien.
+        function rupeltonTiefeAusLinien(data, lat, lng) {
+            let tiefe;
+            const sondePoint = turf.point([lng, lat]);
+            if (data.features && data.features.length > 0) {
+                const flattened = turf.flatten(data);
+                const uniqueContours = {};
+                flattened.features.forEach((feature) => {
+                    const distance = turf.pointToLineDistance(sondePoint, feature);
+                    if (feature.properties && feature.properties.contour !== undefined) {
+                        const val = parseFloat(feature.properties.contour);
+                        if (!uniqueContours[val] || distance < uniqueContours[val]) { uniqueContours[val] = distance; }
+                    }
+                });
+                const sortedContours = Object.entries(uniqueContours)
+                    .map(([val, dist]) => ({ value: parseFloat(val), distance: dist }))
+                    .sort((a, b) => a.distance - b.distance);
+                if (sortedContours.length >= 2) {
+                    const c1 = sortedContours[0], c2 = sortedContours[1];
+                    tiefe = (c1.distance < 0.000001) ? c1.value : Math.round((c1.value * c2.distance + c2.value * c1.distance) / (c1.distance + c2.distance));
+                } else if (sortedContours.length === 1) {
+                    tiefe = sortedContours[0].value;
+                } else { tiefe = "Keine Restriktion"; }
+            } else { tiefe = "Keine Restriktion"; }
+            return tiefe;
         }
 
         function checkThermalConductivity() {
@@ -4482,7 +4685,8 @@
                 { label: "Abstand zu Bäumen", wert: `${document.getElementById("bäumeAbstand").value} m`,
                     sub: kronenAn() ? "mit Kronenradius, wenn vorhanden" : "" },
                 { label: "Abstand zu Restriktionsflächen", wert: `${document.getElementById("restriktionAbstand").value} m` },
-                { label: "Wärmeleitfähigkeit", wert: `${document.getElementById("lambdaBoden").value} W/(m·K)` },
+                { label: "Wärmeleitfähigkeit", wert: `${document.getElementById("lambdaBoden").value} W/(m·K)`,
+                    sub: lambdaHerkunft() },
                 { label: "Volllaststunden", wert: `${document.getElementById("volllaststunden").value} h/a` },
                 { label: "Auslegungszeitraum", wert: document.getElementById("auslegungszeitraum").selectedOptions[0].text },
                 { label: "Regenerationsgrad", wert: `${(getParameterValues().regeneration * 100).toLocaleString("de-DE", { maximumFractionDigits: 2 })} %` },
@@ -5029,7 +5233,7 @@
                 { label: 'Nutzbare Fläche', v: exportValue('nutzbareFlaeche'), sub: 'für Sonden verfügbar' },
             ];
             const chips = kollektor ? inhalt.chips : [
-                ['Wärmeleitfähigkeit', exportNumber('lambdaBoden') + ' W/(m·K)'],
+                ['Wärmeleitfähigkeit', exportNumber('lambdaBoden') + ' W/(m·K)' + (lambdaHerkunft() === 'auto' ? ' (auto)' : '')],
                 ['Volllaststunden', exportNumber('volllaststunden') + ' h/a'],
                 ['Auslegungszeitraum', document.getElementById('auslegungszeitraum').selectedOptions[0].text],
                 ['Sondenabstand', exportNumber('sondenAbstand') + ' m'],
@@ -5381,6 +5585,7 @@
 
         // Standortangaben unter den Ergebnissen leeren (beide Verfahren).
         function setzeStandortLeer() {
+            setzeWlfStandort(undefined);
             potenzialZustand = null;
             const kopf = (titel) => `<span class="font-semibold text-zinc-700 block mb-0.5">${titel}</span> -`;
             const leer = (id, titel) => {
@@ -5679,6 +5884,11 @@
             if (tiefeModus !== 'manuell') { tiefeModus = 'manuell'; zeigeTiefe(); }
         });
         zeigeTiefe();
+        // Ein eigener Wert für die Wärmeleitfähigkeit schaltet auto aus.
+        document.getElementById('lambdaBoden').addEventListener('input', () => {
+            if (lambdaModus !== 'manuell') { lambdaModus = 'manuell'; zeigeLambda(); }
+        });
+        zeigeLambda();
         // The Energieatlas value follows the chosen full-load hours (both were fetched with the calculation).
         document.getElementById('volllaststunden').addEventListener('input', zeigePotenzial);
         const relevantFields = ['lambdaBoden', 'volllaststunden', 'auslegungszeitraum', 'regenerationsgrad', 'sondenTiefe', 'copWärmepumpe'];
@@ -5722,6 +5932,7 @@
         // Funktion zum Aktualisieren der Ergebnisse ohne Farbänderung
         function updateResultsWithoutColorReset() {
             if (istKollektor()) { updateKollektorErgebnisse(); return; }
+            zeigeLambda();
             const params = getParameterValues();
             const anzahlSonden = geothermalPointsLayer.getLayers().length;
             const spezEntzugsleistung = spezifischeEntzugsleistung(params.lambdaBoden, anzahlSonden, params.sondenAbstand, params.sondenTiefe, params.volllaststunden, params.auslegungsJahre, params.regeneration); // W/m
