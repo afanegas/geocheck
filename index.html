@@ -2247,14 +2247,18 @@
             return treffer ? treffer.properties.schluessel : null;
         }
 
-        async function ladeBlockWerte(schluessel) {
-            if (wlfBloecke.has(schluessel)) return wlfBloecke.get(schluessel);
-            const antwort = await fetch(`${WLF_DIENST}?schluessel=${encodeURIComponent(schluessel)}`);
-            if (antwort.status === 429) throw new Error('Abfragegrenze erreicht, bitte später erneut berechnen');
-            if (antwort.status !== 200 && antwort.status !== 404) throw new Error('Dienst nicht erreichbar');
-            const werte = antwort.status === 200 ? (await antwort.json()).wlf : null;
-            wlfBloecke.set(schluessel, werte);
-            return werte;
+        function ladeBlockWerte(schluessel) {
+            if (!wlfBloecke.has(schluessel)) {
+                // Die laufende Anfrage merken: Flächen im selben Block fragen nur einmal.
+                const anfrage = fetch(`${WLF_DIENST}?schluessel=${encodeURIComponent(schluessel)}`).then(async antwort => {
+                    if (antwort.status === 429) throw new Error('Abfragegrenze erreicht, bitte später erneut berechnen');
+                    if (antwort.status !== 200 && antwort.status !== 404) throw new Error('Dienst nicht erreichbar');
+                    return antwort.status === 200 ? (await antwort.json()).wlf : null;
+                });
+                anfrage.catch(() => wlfBloecke.delete(schluessel));
+                wlfBloecke.set(schluessel, anfrage);
+            }
+            return wlfBloecke.get(schluessel);
         }
 
         async function ladeFlacheWerte(lat, lng) {
@@ -2280,21 +2284,28 @@
                 const sonden = geothermalPointsLayer.getLayers();
                 if (flaechen.length === 0 || sonden.length === 0) return setzeWlfStandort(null, 'keine Sonden');
 
-                const standorte = [];
-                for (const flaeche of flaechen) {
+                const punkte = flaechen.map(flaeche => {
                     const mitte = flaeche.getBounds().getCenter();
                     const { lat, lng } = sonden.reduce((a, b) =>
                         mitte.distanceTo(b.getLatLng()) < mitte.distanceTo(a.getLatLng()) ? b : a).getLatLng();
-                    if (!bboxIntersectsBerlin([lat, lng, lat, lng])) return setzeWlfStandort(null, 'nur in Berlin');
+                    return { flaeche, lat, lng };
+                });
+                if (punkte.some(p => !bboxIntersectsBerlin([p.lat, p.lng, p.lat, p.lng]))) return setzeWlfStandort(null, 'nur in Berlin');
 
-                    const linien = await (rupelton || prefetchRupelton([lat, lng, lat, lng])).lines;
+                // Rupelton, Block und Werte hängen nicht voneinander ab: gleichzeitig abfragen.
+                const standorte = await Promise.all(punkte.map(async ({ flaeche, lat, lng }) => {
+                    const [linien, [schluessel, block], flach] = await Promise.all([
+                        (rupelton || prefetchRupelton([lat, lng, lat, lng])).lines,
+                        ladeBlockSchluessel(lat, lng).then(async s => [s, s ? await ladeBlockWerte(s) : null]),
+                        ladeFlacheWerte(lat, lng),
+                    ]);
                     if (linien.error) throw new Error('Rupelton-Tiefe nicht verfügbar');
-                    const tiefe = rupeltonTiefeAusLinien(rupeltonFeaturesNear(linien.data, lat, lng, RUPELTON_LINES_MARGIN), lat, lng);
-
-                    const schluessel = await ladeBlockSchluessel(lat, lng);
-                    if (!schluessel) return setzeWlfStandort(null, 'kein ISU5-Block am Standort');
-                    const [block, flach] = await Promise.all([ladeBlockWerte(schluessel), ladeFlacheWerte(lat, lng)]);
-                    standorte.push({ schluessel, rupelton: tiefe, block, flach, flaeche: turf.area(flaeche.toGeoJSON()) });
+                    const tiefe = rupeltonTiefeGemerkt(rupeltonFeaturesNear(linien.data, lat, lng, RUPELTON_LINES_MARGIN), lat, lng);
+                    return { schluessel, rupelton: tiefe, block, flach, flaeche: turf.area(flaeche.toGeoJSON()) };
+                }));
+                if (standorte.some(s => !s.schluessel)) {
+                    if (lauf === wlfLauf) setzeWlfStandort(null, 'kein ISU5-Block am Standort');
+                    return;
                 }
                 if (lauf === wlfLauf) setzeWlfStandort(standorte);
             } catch (error) {
@@ -3502,6 +3513,12 @@
         const RUPELTON_LINES_MARGIN = 0.01;
         const RUPELTON_ZONES_MARGIN = 0.0001;
 
+        // The contour lines come back whole (about 2 MB). Load them with some reserve,
+        // which costs hardly more, and reuse them for areas nearby. The features near
+        // a borehole are picked by rupeltonFeaturesNear, so the result is the same.
+        const RUPELTON_LINES_RESERVE = 0.01;
+        let rupeltonLinien; // { box: [south, west, north, east], result }
+
         // Starts both Rupelton WFS downloads for the bbox [south, west, north, east]
         // widened by the search margins. Each result resolves to { data } or { error },
         // never rejects.
@@ -3511,8 +3528,18 @@
                 `&bbox=${south - m},${west - m},${north + m},${east + m},urn:ogc:def:crs:EPSG::4326`)
                 .then(r => r.json())
                 .then(data => ({ data }), error => ({ error }));
+            const m = RUPELTON_LINES_MARGIN, r = RUPELTON_LINES_MARGIN + RUPELTON_LINES_RESERVE;
+            const c = rupeltonLinien;
+            if (!c || south - m < c.box[0] || west - m < c.box[1] || north + m > c.box[2] || east + m > c.box[3]) {
+                const neu = {
+                    box: [south - r, west - r, north + r, east + r],
+                    result: get('geologie_rupelton:a_geologie_rupelton_li', r),
+                };
+                rupeltonLinien = neu;
+                neu.result.then(x => { if (x.error && rupeltonLinien === neu) rupeltonLinien = undefined; });
+            }
             return {
-                lines: get('geologie_rupelton:a_geologie_rupelton_li', RUPELTON_LINES_MARGIN),
+                lines: rupeltonLinien.result,
                 zones: get('geologie_rupelton:b_geologie_rupelton_fl', RUPELTON_ZONES_MARGIN),
             };
         }
@@ -3655,7 +3682,7 @@
                     const p1 = rupelton.lines
                         .then(result => near(result, RUPELTON_LINES_MARGIN))
                         .then(data => {
-                            rupeltonDepth = rupeltonTiefeAusLinien(data, lat, lng);
+                            rupeltonDepth = rupeltonTiefeGemerkt(data, lat, lng);
                         })
                         .catch(error => { addDebugLog(`Fehler Rupelton Isoline: ${error.message}`); });
 
@@ -3712,6 +3739,16 @@
                     }).catch(() => resolve());
                 } catch (error) { addDebugLog(`Fehler checkPotenzial: ${error.message}`); resolve(); }
             });
+        }
+
+        // Die Rechnung mit den langen Höhenlinien dauert fast eine Sekunde. Potenzial und
+        // Auto-Wärmeleitfähigkeit brauchen denselben Punkt: Ergebnis merken.
+        const rupeltonTiefen = new Map();
+
+        function rupeltonTiefeGemerkt(data, lat, lng) {
+            const schluessel = `${lat},${lng}:${(data.features || []).map(f => f.id).join()}`;
+            if (!rupeltonTiefen.has(schluessel)) rupeltonTiefen.set(schluessel, rupeltonTiefeAusLinien(data, lat, lng));
+            return rupeltonTiefen.get(schluessel);
         }
 
         // Tiefe des Rupeltons am Punkt, aus den beiden nächsten Höhenlinien.
