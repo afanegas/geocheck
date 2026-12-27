@@ -2200,6 +2200,24 @@
             return lambdaAutoWert() === null ? 'Standardwert' : 'auto';
         }
 
+        let wlfBis100 = null; // Klasse laut Geoportal bis 100 m, z. B. "> 2,4 - 2,6"
+
+        // Ergebnisfeld: bis 100 m, mit "auto" zusätzlich bis zur Sondentiefe.
+        function zeigeWlfFeld() {
+            const feld = document.getElementById('wärmeleitfähigkeit');
+            if (!feld) return;
+            const titel = ['bis 100 m'], werte = [wlfBis100 || '-'];
+            const tiefe = leseZahl('sondenTiefe');
+            const auto = lambdaModus === 'auto' ? lambdaAutoWert() : null;
+            if (auto !== null && tiefe !== 100) {
+                titel.push(`bis ${zahlText(tiefe)} m`);
+                werte.push(zahlText(Math.round(auto * 100) / 100));
+            }
+            feld.innerHTML = '<span class="font-semibold text-zinc-700 block mb-0.5"></span> ';
+            feld.firstChild.textContent = `Wärmeleitfähigkeit ${titel.join(' / ')} [W/(m·K)]`;
+            feld.append(werte.join(' / '));
+        }
+
         function zeigeLambda() {
             const input = document.getElementById('lambdaBoden');
             const zeile = document.getElementById('lambdaQuelle');
@@ -2217,6 +2235,7 @@
             }
             zeile.textContent = text;
             zeile.classList.toggle('hidden', text === '');
+            zeigeWlfFeld();
         }
 
         function schalteLambdaAuto() {
@@ -3735,13 +3754,14 @@
         }
 
         function checkThermalConductivity() {
+            wlfBis100 = null;
             return new Promise((resolve, reject) => {
                 try {
                     addDebugLog("Starte Überprüfung der Wärmeleitfähigkeit...");
                     const resultElement = document.getElementById("wärmeleitfähigkeit");
 
                     if (!geothermalPointsLayer || geothermalPointsLayer.getLayers().length === 0) {
-                        if (resultElement) { resultElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span> -`; }
+                        if (resultElement) { zeigeWlfFeld(); }
                         return resolve();
                     }
 
@@ -3749,7 +3769,7 @@
                     drawnItems.eachLayer((layer) => { if (layer instanceof L.Polygon) { userPolygons.push(layer); } });
 
                     if (userPolygons.length === 0) {
-                        if (resultElement) { resultElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span> -`; }
+                        if (resultElement) { zeigeWlfFeld(); }
                         return resolve();
                     }
 
@@ -3763,7 +3783,7 @@
                     });
 
                     if (!closestSonde) {
-                        if (resultElement) { resultElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span> -`; }
+                        if (resultElement) { zeigeWlfFeld(); }
                         return resolve();
                     }
 
@@ -3789,18 +3809,19 @@
                                     });
                                 });
                                 if (resultElement && wlfRange) {
-                                    resultElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span> ${wlfRange}`;
+                                    wlfBis100 = wlfRange;
+                                    zeigeWlfFeld();
                                 } else if (resultElement) {
-                                    resultElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span> -`;
+                                    zeigeWlfFeld();
                                 }
                             } else {
-                                if (resultElement) { resultElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span> -`; }
+                                if (resultElement) { zeigeWlfFeld(); }
                             }
                             resolve();
                         })
                         .catch((error) => {
                             addDebugLog(`Fehler bei der WMS-Abfrage: ${error.message}`);
-                            if (resultElement) { resultElement.innerHTML = `<span class="font-semibold text-zinc-700 block mb-0.5">Wärmeleitfähigkeit bis 100 m [W/(m·K)]</span> -`; }
+                            if (resultElement) { zeigeWlfFeld(); }
                             resolve();
                         });
                 } catch (error) {
@@ -4662,7 +4683,8 @@
                 { label: "Jährlicher Wärmeeintrag", wert: rest("jaehrlicherWaermeeintrag") },
             ];
             const standort = [
-                { label: "Wärmeleitfähigkeit bis 100 m", wert: feldWertFuerPdf("wärmeleitfähigkeit", "W/(m·K)") },
+                { label: "Wärmeleitfähigkeit", wert: feldWertFuerPdf("wärmeleitfähigkeit", "W/(m·K)"),
+                    sub: document.querySelector("#wärmeleitfähigkeit span").textContent.replace(/^Wärmeleitfähigkeit | \[.*$/g, "") },
                 { label: "Zulässige Bohrtiefe", wert: feldWertFuerPdf("tiefenrestriktion", "m"), sub: "bis Oberkante Rupelton" },
                 { label: "Entzugsleistung (Energieatlas)", wert: entzugAtlas ? potenzialWert(entzugAtlas).replace(/ - /g, " – ") : "–",
                     sub: `Energieatlas Berlin, 2 Sonden à 100 m, ${stunden} h/a` },
@@ -4833,11 +4855,24 @@
             }
             y = Math.max(47, yz);
 
+            const SPALTE = (B - 12) / 2;
+            const zeilenHoehe = (zeilen) => zeilen.reduce((h, z) => h + (z.sub ? 10.2 : 6.8), 6);
+            const tabellenHoehe = Math.max(zeilenHoehe(d.ergebnisse) + 8 + zeilenHoehe(d.standort), zeilenHoehe(d.parameter));
+            const atlasText = [d.einschraenkung && d.einschraenkung + ".", d.auflage && "Auflage: " + d.auflage + "."].filter(Boolean).join("\n");
+            const absatzHoehe = (titel, text) => {
+                schrift("normal", 8.5, F.text);
+                return (titel ? 4.4 : 0) + pdf.splitTextToSize(text, B - 6).length * 3.9 + 2.2;
+            };
+            const absaetze = (atlasText ? [absatzHoehe("Energieatlas Berlin", atlasText)] : [])
+                .concat(d.hinweise.map((t) => absatzHoehe("", t)));
+            const hinweisHoehe = absaetze.length ? 9 + absaetze.reduce((h, a) => h + a + 1.5, 2) : 0;
+
             // ---- Karte, ganze Breite; Seitenverhältnis bleibt, nichts wird abgeschnitten
             let ohneKarte = true;
             try {
                 if (img && img.width > 0 && img.height > 0) {
-                    const MAX_H = 98;
+                    // Platz nach der Karte: Bildunterschrift, Kennzahlen, Tabellen, Hinweise.
+                    const MAX_H = Math.max(40, Math.min(98, UNTEN - y - 11 - 31 - tabellenHoehe - 9 - hinweisHoehe));
                     const seitenverhaeltnis = img.width / img.height;
                     const bild_h = Math.min(MAX_H, B / seitenverhaeltnis);
                     const bild_b = bild_h * seitenverhaeltnis;
@@ -4890,10 +4925,9 @@
             y += 31;
 
             // ---- Zwei Spalten: Ergebnisse und Standortdaten | Berechnungsparameter
-            const SPALTE = (B - 12) / 2, XL = RAND, XR = RAND + SPALTE + 12;
+            const XL = RAND, XR = RAND + SPALTE + 12;
             const { ergebnisse, standort, parameter } = d;
-            const hoehe = (zeilen) => zeilen.reduce((h, z) => h + (z.sub ? 10.2 : 6.8), 6);
-            platz(Math.max(hoehe(ergebnisse) + 8 + hoehe(standort), hoehe(parameter)));
+            platz(tabellenHoehe);
             const y0 = y;
             let yl = tabelle(XL, SPALTE, abschnitt(XL, SPALTE, y0, "Ergebnisse"), ergebnisse);
             yl = tabelle(XL, SPALTE, abschnitt(XL, SPALTE, yl + 8, "Standortdaten"), standort);
@@ -4904,7 +4938,7 @@
             const { einschraenkung, auflage, hinweise } = d;
             if (einschraenkung || auflage || hinweise.length) {
                 const kopfH = 9;
-                platz(kopfH + 14);
+                platz(kopfH + absaetze[0] + 2); // Überschrift nie ohne ersten Absatz
                 let yy = abschnitt(RAND, B, y, "Hinweise");
                 y = yy + 3;
                 const absatz = (titel, text, farbe) => {
@@ -4920,7 +4954,7 @@
                     y += hoehe + 1.5;
                 };
                 if (einschraenkung || auflage) {
-                    absatz("Energieatlas Berlin", [einschraenkung && einschraenkung + ".", auflage && "Auflage: " + auflage + "."].filter(Boolean).join("\n"), F.warn);
+                    absatz("Energieatlas Berlin", atlasText, F.warn);
                 }
                 hinweise.forEach((t) => absatz("", t, F.akzent));
                 y += 5;
@@ -4932,7 +4966,7 @@
                 schrift("normal", 7.5, F.grau);
                 const notiz = pdf.splitTextToSize(sz.fussnote, B);
                 const kopfZeile = 11, zeileH = 6.6;
-                platz(6 + kopfZeile + sz.zeilen.length * zeileH + 4 + notiz.length * 3.45);
+                neueSeite(); // der Vergleich steht immer auf der zweiten Seite
                 const yk = abschnitt(RAND, B, y, "Vergleich Regeneration");
                 const n = sz.spalten.length, sp = 27;
                 const rechts = (i) => RAND + B - (n - 1 - i) * sp - 2;
@@ -5574,6 +5608,7 @@
 
         // Standortangaben unter den Ergebnissen leeren (beide Verfahren).
         function setzeStandortLeer() {
+            wlfBis100 = null;
             setzeWlfStandort(undefined);
             potenzialZustand = null;
             const kopf = (titel) => `<span class="font-semibold text-zinc-700 block mb-0.5">${titel}</span> -`;
